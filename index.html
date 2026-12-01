@@ -1077,10 +1077,14 @@ html:not(.is-lesson) .ttoast{bottom:24px}
 /* lesson mode: slides are panels standing in the world */
 .has-world.is-lesson .slide,.has-world.is-lesson .slide--dark,.has-world.is-lesson .slide--cover{background:transparent}
 .has-cine.is-lesson main{perspective:1500px; perspective-origin:50% 50%}
-.has-cine.is-lesson .slide{backface-visibility:hidden; transform-origin:50% 50%; transition:background-color .7s var(--ease), border-radius .7s var(--ease), box-shadow .7s var(--ease)}
+.has-cine.is-lesson .slide{backface-visibility:hidden; transform-origin:50% 50%}
 .has-cine.is-lesson .slide.tr-in,.has-cine.is-lesson .slide.is-leaving{animation:none}
-.has-cine.is-lesson .slide.in-space{background:rgba(238,241,234,.58); border-radius:30px; box-shadow:0 60px 140px -50px rgba(6,18,13,.55), inset 0 0 0 1px rgba(255,255,255,.55); transition:none; will-change:transform, opacity}
-.has-cine.is-lesson .slide--dark.in-space,.has-cine.is-lesson .slide--cover.in-space{background:rgba(9,26,19,.6); box-shadow:0 60px 140px -50px rgba(0,0,0,.8), inset 0 0 0 1px rgba(217,182,106,.28)}
+/* the shown slide keeps its own GPU layer, so a flight can start without repainting it */
+.has-cine.is-lesson .slide.is-active,.has-cine.is-lesson .slide.in-space{will-change:transform, opacity}
+/* the glass of a flying panel is its own layer that only fades: landing never repaints the slide */
+.has-cine.is-lesson .slide::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:30px; background:rgba(238,241,234,.58); box-shadow:inset 0 0 0 1px rgba(255,255,255,.55); opacity:0; transition:opacity .6s var(--ease); pointer-events:none}
+.has-cine.is-lesson .slide--dark::before,.has-cine.is-lesson .slide--cover::before{background:rgba(9,26,19,.6); box-shadow:inset 0 0 0 1px rgba(217,182,106,.28)}
+.has-cine.is-lesson .slide.in-space::before{opacity:1; transition:none}
 #life{position:fixed; inset:0; width:100%; height:100%; z-index:-1; display:none; pointer-events:none}
 #fx{position:fixed; inset:0; width:100%; height:100%; z-index:68; display:none; pointer-events:none}
 .has-world #life,.has-world #fx{display:block}
@@ -1093,12 +1097,17 @@ html:not(.is-lesson) .ttoast{bottom:24px}
 .has-cine.is-lesson .slide[data-build="flip"].cin-enter .cin-b{animation-name:cinFlip; animation-duration:1.1s; transform-origin:50% 0}
 @keyframes cinRise{0%{opacity:0; transform:translate3d(0,38px,0)} 45%{opacity:1}}
 @keyframes cinWipe{0%{opacity:0; clip-path:inset(0 100% 0 0); transform:translateX(-14px)} 20%{opacity:1} 100%{clip-path:inset(0 0 0 0)}}
-@keyframes cinBlur{0%{opacity:0; filter:blur(14px); transform:scale(1.06)} 60%{opacity:1}}
+@keyframes cinBlur{0%{opacity:0; filter:blur(8px); transform:scale(1.05)} 60%{opacity:1}}
 @keyframes cinDrop{0%{opacity:0; transform:translate3d(0,-70px,0) rotate(-1.5deg)} 40%{opacity:1}}
 @keyframes cinFlip{0%{opacity:0; transform:perspective(900px) rotateX(-78deg)} 50%{opacity:1}}
 .has-cine .hud{transition:opacity 1.2s var(--ease)}
 .is-idle.has-cine .hud:not(:hover){opacity:.6}
-.cursor-off.is-lesson,.cursor-off.is-lesson *{cursor:none!important}
+.cursor-off.is-lesson,.cursor-off.is-lesson :is(button,a,label,summary,[role="button"],[data-step],.opt,.gcard,.pz,.media){cursor:none!important}
+/* next/prev rest for a moment after each move */
+.hud [data-act="next"],.hud [data-act="prev"]{transition:opacity .2s}
+.hud.is-cool [data-act="next"],.hud.is-cool [data-act="prev"]{opacity:.5}
+/* the bar is nearly opaque: blurring the moving world under it is wasted work */
+.has-world .topbar.is-solid{backdrop-filter:none}
 .hud__tog.is-on{color:var(--brass-2)}
 .hud__tog:not(.is-on){color:rgba(238,241,234,.55)}
 
@@ -2617,8 +2626,25 @@ function go(i, dir) {
   renderHud(); saveState();
 }
 function skipLive(i, d) { while (slides[i] && slides[i].hasAttribute('data-live') && !(Live && Live.active())) i += d; return clamp(i, 0, slides.length - 1); }
-function next() { if (Cine && Cine.busy()) { Cine.skip(); return; } var s = slides[deck.cur]; if (Steps.next(s)) return; if (deck.cur < slides.length - 1) go(skipLive(deck.cur + 1, 1), 1); }
-function prev() { if (Cine && Cine.busy()) { Cine.skip(); return; } var s = slides[deck.cur]; if (Steps.prev(s)) return; if (deck.cur > 0) go(skipLive(deck.cur - 1, -1), -1); }
+/* a short cooldown after every move, so a double click, a mis-click or a held key cannot pile transitions up */
+var navUntil = 0, navT = 0, hudEl = $('#hud');
+function navLock(ms) {
+  navUntil = performance.now() + ms;
+  if (hudEl) { hudEl.classList.add('is-cool'); clearTimeout(navT); navT = setTimeout(function () { hudEl.classList.remove('is-cool'); }, ms); }
+}
+function navStep(d) {
+  if (performance.now() < navUntil) return;
+  /* a press during a transition finishes it, but not in the first moments: that press was almost surely a double click */
+  if (Cine && Cine.busy()) { if (Cine.age() < 700) return; Cine.skip(); navLock(320); return; }
+  var s = slides[deck.cur];
+  if (d > 0 ? Steps.next(s) : Steps.prev(s)) { navLock(240); return; }
+  var i = d > 0 ? (deck.cur < slides.length - 1 ? skipLive(deck.cur + 1, 1) : -1) : (deck.cur > 0 ? skipLive(deck.cur - 1, -1) : -1);
+  if (i < 0 || i === deck.cur) return;
+  go(i, d);
+  navLock(Cine && Cine.on() ? 650 : 450);
+}
+function next() { navStep(1); }
+function prev() { navStep(-1); }
 function setStage(n) {
   clock.stage = n;
   if (n >= 1 && n <= 7 && !clock.started) { clock.started = true; clock.run = true; }
@@ -2643,26 +2669,27 @@ STAGES.forEach(function (st) {
   segs.push(b);
 });
 var hudStageT = $('#hudStageT'), hudStageL = $('#hudStageL'), hudLessonT = $('#hudLessonT'), hudClock = $('.hud__clock');
+function setTxt(el, v) { if (el.__t !== v) { el.__t = v; el.textContent = v; } }
 function renderHud() {
   var st = clock.stage;
   STAGES.forEach(function (s, i) {
-    var f = clock.stageMs[s.n] / (s.min * 60000);
-    segs[i].style.setProperty('--f', Math.min(1, f).toFixed(4));
+    var f = clock.stageMs[s.n] / (s.min * 60000), fs = Math.min(1, f).toFixed(3);
+    if (segs[i].__f !== fs) { segs[i].__f = fs; segs[i].style.setProperty('--f', fs); }
     segs[i].classList.toggle('is-over', f > 1);
     segs[i].classList.toggle('is-current', s.n === st);
   });
   if (st >= 1 && st <= 7) {
     var left = STAGES[st - 1].min * 60000 - clock.stageMs[st];
-    hudStageT.textContent = fmt(left);
-    hudStageL.textContent = st + '-кезең';
+    setTxt(hudStageT, fmt(left));
+    setTxt(hudStageL, st + '-кезең');
     hudStageT.parentNode.classList.toggle('is-over', left < 0);
   } else {
-    hudStageT.textContent = st === 8 ? 'Соңы' : 'Дайын';
-    hudStageL.textContent = st === 8 ? 'сабақ аяқталды' : 'бастау: →';
+    setTxt(hudStageT, st === 8 ? 'Соңы' : 'Дайын');
+    setTxt(hudStageL, st === 8 ? 'сабақ аяқталды' : 'бастау: →');
     hudStageT.parentNode.classList.remove('is-over');
   }
   var l = LESSON_MS - clock.lessonMs;
-  hudLessonT.textContent = fmt(l);
+  setTxt(hudLessonT, fmt(l));
   hudLessonT.parentNode.classList.toggle('is-over', l < 0);
   hudClock.classList.toggle('is-paused', clock.started && !clock.run && st !== 8);
 }
@@ -2711,6 +2738,7 @@ var openId = null;
 function openOverlay(id) {
   closeAll();
   var o = $('#' + id); o.classList.add('is-open'); openId = id;
+  if (Cine) Cine.pause(true);
   if (id === 'menu') buildMenu();
   var c = $('[data-close]', o); if (c) setTimeout(function () { c.focus(); }, 50);
 }
@@ -2718,6 +2746,7 @@ function closeAll() {
   $$('.overlay.is-open').forEach(function (o) { o.classList.remove('is-open'); });
   var sh = $('#shelf'); sh.classList.remove('is-open'); sh.setAttribute('aria-hidden', 'true');
   openId = null;
+  if (Cine) Cine.pause(!!(blank && blank.classList.contains('is-on')));
 }
 function toggleShelf() {
   var sh = $('#shelf'), open = !sh.classList.contains('is-open');
@@ -2738,7 +2767,7 @@ function buildMenu() {
   });
 }
 var blank = $('#blank');
-function toggleBlank() { blank.classList.toggle('is-on'); }
+function toggleBlank() { blank.classList.toggle('is-on'); if (Cine) Cine.pause(blank.classList.contains('is-on') || !!openId); }
 blank.addEventListener('click', toggleBlank);
 
 /* keyboard */
@@ -2759,6 +2788,7 @@ document.addEventListener('keydown', function (e) {
   if (k === 'c' || k === 'C' || k === 'с' || k === 'С') { act('cine'); return; }
   if (k === 'n' || k === 'N' || k === 'т' || k === 'Т') { act('sound'); return; }
   if (!deck.lesson) return;
+  if (e.repeat && /^(ArrowRight|ArrowLeft|ArrowDown|ArrowUp|PageDown|PageUp| )$/.test(k)) { e.preventDefault(); return; }
   if (blank.classList.contains('is-on') && k !== 'b' && k !== 'B' && k !== 'и' && k !== 'И' && k !== '.') { toggleBlank(); e.preventDefault(); return; }
   if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown' && !scrollable()) { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (openId) closeAll(); next(); }
   else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp' && !scrollable()) { e.preventDefault(); if (openId) closeAll(); prev(); }
@@ -3578,6 +3608,7 @@ var Strings = (function () {
   unity.addEventListener('step:on', function () { sync(); }); unity.addEventListener('step:off', function () { sync(); });
   unity.addEventListener('click', function () { Steps.set(unity, !Steps.on(unity)); });
   addEventListener('resize', layout);
+  var clSlide = cl.closest('.slide'); if (clSlide) clSlide.addEventListener('cine:settle', layout);
   if ('ResizeObserver' in window) new ResizeObserver(layout).observe(cl);
   hooks.enter.s4d = function () { requestAnimationFrame(layout); };
   window.addEventListener('load', layout);
@@ -4384,9 +4415,9 @@ var MOODS = (function () {
 
 /* ------------------------------------------------------- the world (WebGL) */
 var World = (function () {
-  var GLSL = "precision highp float;\nuniform vec2 uRes;\nuniform float uT;\nuniform vec3 uCam;      // x: travel, y: crane, z: zoom\nuniform vec2 uMouse;    // scene space\nuniform float uMouseA;\nuniform float uNight;   // 0 day .. 1 night\nuniform vec3 uZen;\nuniform vec3 uHor;\nuniform vec3 uSunC;\nuniform vec2 uSun;\nuniform float uSunA;\nuniform vec3 uL0;\nuniform vec3 uL1;\nuniform vec3 uL2;\nuniform vec3 uL3;\nuniform vec3 uFog;\nuniform vec3 uDustC;\nuniform float uDust;\nuniform float uWind;\nuniform float uEmber;\nuniform float uStars;\nuniform float uCloud;\nuniform float uRim;\nuniform vec2 uDip[8];\nuniform float uGust;\nuniform float uVig;\nuniform float uGrain;\nuniform float uHz;\nuniform float uRays;\nuniform float uFogB;\nuniform float uHeat;\nuniform float uStorm;\nuniform float uFlash;\n\nfloat hash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * .1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat noise(vec2 p) {\n  vec2 i = floor(p), f = fract(p);\n  vec2 u = f * f * (3. - 2. * f);\n  return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y);\n}\nfloat fbm(vec2 p) {\n  float v = 0., a = .5;\n  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(3.1, 1.7); a *= .5; }\n  return v;\n}\n/* dune ridge for depth layer k (0 far .. 3 near) */\nfloat ridge(float x, float k) {\n  float f = 1.05 + k * .75;\n  return .56 * sin(x * f + k * 1.9) + .27 * sin(x * f * 2.37 + k * 4.3 + 1.) + .17 * (noise(vec2(x * f * 1.9, k * 5.3)) * 2. - 1.);\n}\nfloat speed(float k) { return .12 + k * .34; }\nfloat layerY(float px, float k) {\n  float x = px * (1. - k * .1) + uCam.x * speed(k);\n  return uHz - .035 - k * .078 + (.02 + k * .028) * ridge(x, k);\n}\n/* feather grass: a wind-combed fringe on the nearest ridge */\nfloat fringe(float px) {\n  float x = px * .7 + uCam.x * speed(3.);\n  float sw = sin(uT * .8 + x * 2.6) * .45 * (.35 + uWind) + uGust * sin(uT * 4. + x * 7.) * .4;\n  float n = noise(vec2(x * 26. + sw, 1.3)) * .62 + noise(vec2(x * 63. + sw * 2.1, 7.1)) * .38;\n  return .024 * pow(n, 2.4) * (.45 + .55 * noise(vec2(x * 5. - uT * .05, 3.)));\n}\n\nvoid main() {\n  vec2 fc = gl_FragCoord.xy;\n  vec2 uv = fc / uRes;\n  vec2 p = (fc - .5 * uRes) / uRes.y;\n  vec2 q = (p - vec2(0., uHz)) / uCam.z + vec2(0., uHz - uCam.y);\n  float t = uT;\n  if (uHeat > .01) q.x += sin(q.y * 150. + t * 4.2) * .0019 * uHeat * exp(-pow((q.y - uHz + .03) * 13., 2.));\n\n  /* sky */\n  float sy = clamp((q.y - uHz + .06) / .62, 0., 1.);\n  vec3 col = mix(uHor, uZen, pow(sy, .75));\n  vec2 sd = q - uSun;\n  float sl = length(sd);\n  col += uSunC * uSunA * (.55 * exp(-sl * sl * 24.) + .22 * exp(-sl * 4.2));\n  float disc = smoothstep(.034, .027, sl) * uNight;\n  col = mix(col, uSunC * (1.02 - .08 * noise(sd * 70. + 3.)), disc * .92);\n\n  float skyM = smoothstep(uHz - .03, uHz + .1, q.y);\n  if (uStars > .01 && skyM > 0.) {\n    vec2 sp = (q + vec2(uCam.x * .015, 0.)) * 72.;\n    vec2 id = floor(sp), f = fract(sp) - .5;\n    float h = hash(id);\n    if (h > .958) {\n      vec2 o = (vec2(hash(id + 3.7), hash(id + 9.1)) - .5) * .55;\n      float d = length(f - o);\n      float tw = .5 + .5 * sin(t * (1.1 + h * 3.) + h * 60.);\n      col += vec3(1., .96, .86) * smoothstep(.1, 0., d) * tw * (h - .958) * 24. * uStars * skyM;\n    }\n    /* \u0416\u0435\u0442\u0456\u049b\u0430\u0440\u0430\u049b\u0448\u044b turning around \u0422\u0435\u043c\u0456\u0440\u049b\u0430\u0437\u044b\u049b */\n    for (int i = 0; i < 8; i++) {\n      vec2 dv = q - uDip[i];\n      float d2 = dot(dv, dv);\n      float b = i == 7 ? 1.3 : 1.;\n      col += vec3(1., .95, .82) * (exp(-d2 * 70000.) * 1.15 + exp(-d2 * 5000.) * .11) * b * uStars * skyM;\n    }\n    /* a shooting star every ~11 s */\n    float ph = fract(t / 11.), sid = floor(t / 11.);\n    if (ph < .085) {\n      vec2 a0 = vec2(hash(vec2(sid, 1.)) * 1.3 - .45, uHz + .2 + hash(vec2(sid, 2.)) * .2);\n      vec2 dir = normalize(vec2(-.82, -.34));\n      vec2 hd = a0 + dir * ph * 6.5;\n      vec2 pa = q - hd;\n      float tl = clamp(dot(pa, -dir), 0., .17);\n      float dd = length(pa + dir * tl);\n      col += vec3(1., .93, .8) * smoothstep(.0045, 0., dd) * (1. - tl / .17) * (1. - ph / .085) * uStars * skyM * 1.5;\n    }\n  }\n\n  /* clouds: soft streaks by day, dark wisps by night */\n  float cl = fbm(vec2(q.x * 1.15 + t * .007 + uCam.x * .05, q.y * 3.3 - t * .002));\n  float cm = smoothstep(mix(.5, .34, uStorm), mix(.86, .72, uStorm), cl) * smoothstep(uHz - .02, uHz + .32, q.y) * uCloud;\n  vec3 cloudC = mix(min(uHor * 1.035 + .015, vec3(1.)), uZen * .55 + uFog * .3, uNight);\n  cloudC = mix(cloudC, vec3(.5, .55, .56) - .1 * fbm(q * 7. + t * .02), uStorm * .85);\n  col = mix(col, cloudC, cm * mix(mix(.5, .6, uNight), .92, uStorm));\n  col += vec3(.85, .9, 1.) * uFlash * (.18 + .7 * cm) * smoothstep(uHz - .05, uHz + .3, q.y);\n\n  /* dunes, nearest layer first */\n  float hit = -1., hy = 0.;\n  float fr = 0.;\n  for (int i = 3; i >= 0; i--) {\n    float k = float(i);\n    float y = layerY(q.x, k);\n    if (i == 3) { fr = fringe(q.x); if (q.y < y + fr) { hit = k; hy = y; break; } }\n    else if (q.y < y) { hit = k; hy = y; break; }\n  }\n  if (hit >= 0.) {\n    float k = hit;\n    vec3 lc = k > 2.5 ? uL3 : k > 1.5 ? uL2 : k > .5 ? uL1 : uL0;\n    float e = .004;\n    float dy = (layerY(q.x + e, k) - layerY(q.x - e, k)) / (2. * e);\n    float side = clamp((uSun.x - q.x) * 2.2, -1., 1.);\n    lc *= 1. + dy * side * mix(.16, .3, uNight);\n    float depth = hy - q.y;\n    lc = mix(lc, lc * mix(.95, .74, uNight), smoothstep(0., .26, depth));\n    lc += uSunC * exp(-depth * 110.) * uRim * (.35 + .65 * (1. - k / 3.));\n    float xs = q.x * (1. - k * .1) + uCam.x * speed(k);\n    float cs = fbm(vec2(xs * .8 - t * .013, k * 2.3 + depth * 1.6));\n    lc *= 1. - smoothstep(.5, .8, cs) * .1 * (1. - uNight);\n    if (k > 1.5) {\n      float g = noise(vec2(xs * 2.3 - t * .32 * (.6 + uWind) - uGust * 2., depth * 9. + t * .07));\n      g = smoothstep(.55, .93, g);\n      lc += mix(vec3(1., .985, .92) * .075, uSunC * .07, uNight) * g * (k - 1.5) * (1. + uWind * .5 + uGust);\n    }\n    if (k > 2.5 && q.y > hy) {\n      /* inside the grass fringe: plumes catch the light toward their tips */\n      float u = clamp((q.y - hy) / max(fr, .001), 0., 1.);\n      lc = mix(lc * mix(1.02, 1.15, uNight), mix(vec3(.96, .95, .88), uSunC * .62, uNight), smoothstep(.3, 1., u) * mix(.38, .42, uNight));\n    }\n    /* soft edge: the ridge line is antialiased against what lies behind it */\n    float edge = hy + (k > 2.5 ? fr : 0.) - q.y;\n    float cov = smoothstep(0., 2.2 / (uRes.y * uCam.z), edge);\n    col = mix(col, mix(lc, uFog, mix(.55, .04, k / 3.)), cov);\n  }\n  /* morning fog lying in the hollows */\n  if (uFogB > .01) {\n    float fb = smoothstep(uHz + .03, uHz - .2, q.y) * (.5 + .5 * noise(vec2(q.x * 2.2 + t * .035 + uCam.x * .35, q.y * 7.)));\n    fb *= .65 + .35 * noise(vec2(q.x * .7 - t * .02, 4.));\n    col = mix(col, uFog * 1.015, clamp(fb * uFogB * .85, 0., .85));\n  }\n  /* light shafts from the sun or moon through the haze */\n  float ang = atan(sd.y, sd.x);\n  float rays = noise(vec2(ang * 9., t * .045)) * noise(vec2(ang * 23. + 4., -t * .06));\n  col += uSunC * pow(rays, 1.4) * exp(-sl * 2.4) * uSunA * uRays * (hit < 0. ? 1. : .4);\n\n  /* dust by day, fireflies and embers by night: five depth layers with focus blur */\n  vec2 mvp = q - uMouse;\n  float mrep = exp(-dot(mvp, mvp) * 28.) * uMouseA;\n  vec2 qd = q + normalize(mvp + vec2(1e-4)) * mrep * .045;\n  for (int j = 0; j < 5; j++) {\n    float fj = float(j), dp = fj / 4.;\n    float sc = mix(2.3, 10., dp);\n    vec2 dr = vec2(t * .015 * (.55 + uWind) * (1.25 - dp) + uCam.x * mix(.95, .2, dp), uCam.y * .4 - uEmber * t * mix(.06, .025, dp));\n    vec2 gq = (qd + dr) * sc + vec2(fj * 17.3, fj * 5.1);\n    vec2 id = floor(gq), f = fract(gq) - .5;\n    float h = hash(id + fj * 31.7);\n    if (h < 1. - uDust * .34) continue;\n    vec2 o = (vec2(hash(id + 1.7), hash(id + 4.9)) - .5) * .5 + vec2(sin(t * .35 + h * 21.), cos(t * .29 + h * 13.)) * .1;\n    float d = length(f - o);\n    float rr = mix(.13, .035, dp);\n    float a = smoothstep(rr, rr * mix(.12, .65, dp), d);\n    float tw = .55 + .45 * sin(t * (1.2 + h * 2.5) + h * 40.);\n    tw *= mix(1., .65 + .35 * sin(t * 9. + h * 50.), uEmber);\n    col += uDustC * a * tw * mix(mix(.22, .4, uNight), .85, dp);\n  }\n  col += uDustC * exp(-dot(mvp, mvp) * 13.) * .08 * uNight * uMouseA;\n\n  vec2 vv = uv - .5;\n  col *= 1. - dot(vv, vv) * uVig;\n  col += (hash(fc + fract(t * 7.) * 91.7) - .5) * uGrain;\n  gl_FragColor = vec4(col, 1.);\n}\n";
+  var GLSL = "precision highp float;\nuniform vec2 uRes;\nuniform float uT;\nuniform vec3 uCam;      // x: travel, y: crane, z: zoom\nuniform vec2 uMouse;    // scene space\nuniform float uMouseA;\nuniform float uNight;   // 0 day .. 1 night\nuniform vec3 uZen;\nuniform vec3 uHor;\nuniform vec3 uSunC;\nuniform vec2 uSun;\nuniform float uSunA;\nuniform vec3 uL0;\nuniform vec3 uL1;\nuniform vec3 uL2;\nuniform vec3 uL3;\nuniform vec3 uFog;\nuniform vec3 uDustC;\nuniform float uDust;\nuniform float uWind;\nuniform float uEmber;\nuniform float uStars;\nuniform float uCloud;\nuniform float uRim;\nuniform vec2 uDip[8];\nuniform float uGust;\nuniform float uVig;\nuniform float uGrain;\nuniform float uHz;\nuniform float uRays;\nuniform float uFogB;\nuniform float uHeat;\nuniform float uStorm;\nuniform float uFlash;\n\nfloat hash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * .1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat noise(vec2 p) {\n  vec2 i = floor(p), f = fract(p);\n  vec2 u = f * f * (3. - 2. * f);\n  return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y);\n}\nfloat fbm(vec2 p) {\n  float v = 0., a = .5;\n  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(3.1, 1.7); a *= .5; }\n  return v;\n}\n/* dune ridge for depth layer k (0 far .. 3 near) */\nfloat ridge(float x, float k) {\n  float f = 1.05 + k * .75;\n  return .56 * sin(x * f + k * 1.9) + .27 * sin(x * f * 2.37 + k * 4.3 + 1.) + .17 * (noise(vec2(x * f * 1.9, k * 5.3)) * 2. - 1.);\n}\nfloat speed(float k) { return .12 + k * .34; }\nfloat layerY(float px, float k) {\n  float x = px * (1. - k * .1) + uCam.x * speed(k);\n  return uHz - .035 - k * .078 + (.02 + k * .028) * ridge(x, k);\n}\n/* feather grass: a wind-combed fringe on the nearest ridge */\nfloat fringe(float px) {\n  float x = px * .7 + uCam.x * speed(3.);\n  float sw = sin(uT * .8 + x * 2.6) * .45 * (.35 + uWind) + uGust * sin(uT * 4. + x * 7.) * .4;\n  float n = noise(vec2(x * 26. + sw, 1.3)) * .62 + noise(vec2(x * 63. + sw * 2.1, 7.1)) * .38;\n  return .024 * pow(n, 2.4) * (.45 + .55 * noise(vec2(x * 5. - uT * .05, 3.)));\n}\n\nvoid main() {\n  vec2 fc = gl_FragCoord.xy;\n  vec2 uv = fc / uRes;\n  vec2 p = (fc - .5 * uRes) / uRes.y;\n  vec2 q = (p - vec2(0., uHz)) / uCam.z + vec2(0., uHz - uCam.y);\n  float t = uT;\n  if (uHeat > .01) q.x += sin(q.y * 150. + t * 4.2) * .0019 * uHeat * exp(-pow((q.y - uHz + .03) * 13., 2.));\n\n  /* sky */\n  float sy = clamp((q.y - uHz + .06) / .62, 0., 1.);\n  vec3 col = mix(uHor, uZen, pow(sy, .75));\n  vec2 sd = q - uSun;\n  float sl = length(sd);\n  col += uSunC * uSunA * (.55 * exp(-sl * sl * 24.) + .22 * exp(-sl * 4.2));\n  float disc = smoothstep(.034, .027, sl) * uNight;\n  col = mix(col, uSunC * (1.02 - .08 * noise(sd * 70. + 3.)), disc * .92);\n\n  float skyM = smoothstep(uHz - .03, uHz + .1, q.y);\n  if (uStars > .01 && skyM > 0.) {\n    vec2 sp = (q + vec2(uCam.x * .015, 0.)) * 72.;\n    vec2 id = floor(sp), f = fract(sp) - .5;\n    float h = hash(id);\n    if (h > .958) {\n      vec2 o = (vec2(hash(id + 3.7), hash(id + 9.1)) - .5) * .55;\n      float d = length(f - o);\n      float tw = .5 + .5 * sin(t * (1.1 + h * 3.) + h * 60.);\n      col += vec3(1., .96, .86) * smoothstep(.1, 0., d) * tw * (h - .958) * 24. * uStars * skyM;\n    }\n    /* \u0416\u0435\u0442\u0456\u049b\u0430\u0440\u0430\u049b\u0448\u044b turning around \u0422\u0435\u043c\u0456\u0440\u049b\u0430\u0437\u044b\u049b */\n    for (int i = 0; i < 8; i++) {\n      vec2 dv = q - uDip[i];\n      float d2 = dot(dv, dv);\n      float b = i == 7 ? 1.3 : 1.;\n      col += vec3(1., .95, .82) * (exp(-d2 * 70000.) * 1.15 + exp(-d2 * 5000.) * .11) * b * uStars * skyM;\n    }\n    /* a shooting star every ~11 s */\n    float ph = fract(t / 11.), sid = floor(t / 11.);\n    if (ph < .085) {\n      vec2 a0 = vec2(hash(vec2(sid, 1.)) * 1.3 - .45, uHz + .2 + hash(vec2(sid, 2.)) * .2);\n      vec2 dir = normalize(vec2(-.82, -.34));\n      vec2 hd = a0 + dir * ph * 6.5;\n      vec2 pa = q - hd;\n      float tl = clamp(dot(pa, -dir), 0., .17);\n      float dd = length(pa + dir * tl);\n      col += vec3(1., .93, .8) * smoothstep(.0045, 0., dd) * (1. - tl / .17) * (1. - ph / .085) * uStars * skyM * 1.5;\n    }\n  }\n\n  /* clouds: soft streaks by day, dark wisps by night */\n  /* (skipped below the horizon, where no cloud can show) */\n  float cm = 0.;\n  if (q.y > uHz - .05 && uCloud > .01) {\n    float cl = fbm(vec2(q.x * 1.15 + t * .007 + uCam.x * .05, q.y * 3.3 - t * .002));\n    cm = smoothstep(mix(.5, .34, uStorm), mix(.86, .72, uStorm), cl) * smoothstep(uHz - .02, uHz + .32, q.y) * uCloud;\n    vec3 cloudC = mix(min(uHor * 1.035 + .015, vec3(1.)), uZen * .55 + uFog * .3, uNight);\n    if (uStorm > .01) cloudC = mix(cloudC, vec3(.5, .55, .56) - .1 * fbm(q * 7. + t * .02), uStorm * .85);\n    col = mix(col, cloudC, cm * mix(mix(.5, .6, uNight), .92, uStorm));\n  }\n  if (uFlash > .005) col += vec3(.85, .9, 1.) * uFlash * (.18 + .7 * cm) * smoothstep(uHz - .05, uHz + .3, q.y);\n\n  /* dunes, nearest layer first */\n  float hit = -1., hy = 0.;\n  float fr = 0.;\n  for (int i = 3; i >= 0; i--) {\n    float k = float(i);\n    float y = layerY(q.x, k);\n    if (i == 3) { fr = fringe(q.x); if (q.y < y + fr) { hit = k; hy = y; break; } }\n    else if (q.y < y) { hit = k; hy = y; break; }\n  }\n  if (hit >= 0.) {\n    float k = hit;\n    vec3 lc = k > 2.5 ? uL3 : k > 1.5 ? uL2 : k > .5 ? uL1 : uL0;\n    float e = .004;\n    float dy = (layerY(q.x + e, k) - layerY(q.x - e, k)) / (2. * e);\n    float side = clamp((uSun.x - q.x) * 2.2, -1., 1.);\n    lc *= 1. + dy * side * mix(.16, .3, uNight);\n    float depth = hy - q.y;\n    lc = mix(lc, lc * mix(.95, .74, uNight), smoothstep(0., .26, depth));\n    lc += uSunC * exp(-depth * 110.) * uRim * (.35 + .65 * (1. - k / 3.));\n    float xs = q.x * (1. - k * .1) + uCam.x * speed(k);\n    float cs = fbm(vec2(xs * .8 - t * .013, k * 2.3 + depth * 1.6));\n    lc *= 1. - smoothstep(.5, .8, cs) * .1 * (1. - uNight);\n    if (k > 1.5) {\n      float g = noise(vec2(xs * 2.3 - t * .32 * (.6 + uWind) - uGust * 2., depth * 9. + t * .07));\n      g = smoothstep(.55, .93, g);\n      lc += mix(vec3(1., .985, .92) * .075, uSunC * .07, uNight) * g * (k - 1.5) * (1. + uWind * .5 + uGust);\n    }\n    if (k > 2.5 && q.y > hy) {\n      /* inside the grass fringe: plumes catch the light toward their tips */\n      float u = clamp((q.y - hy) / max(fr, .001), 0., 1.);\n      lc = mix(lc * mix(1.02, 1.15, uNight), mix(vec3(.96, .95, .88), uSunC * .62, uNight), smoothstep(.3, 1., u) * mix(.38, .42, uNight));\n    }\n    /* soft edge: the ridge line is antialiased against what lies behind it */\n    float edge = hy + (k > 2.5 ? fr : 0.) - q.y;\n    float cov = smoothstep(0., 2.2 / (uRes.y * uCam.z), edge);\n    col = mix(col, mix(lc, uFog, mix(.55, .04, k / 3.)), cov);\n  }\n  /* morning fog lying in the hollows */\n  if (uFogB > .01) {\n    float fb = smoothstep(uHz + .03, uHz - .2, q.y) * (.5 + .5 * noise(vec2(q.x * 2.2 + t * .035 + uCam.x * .35, q.y * 7.)));\n    fb *= .65 + .35 * noise(vec2(q.x * .7 - t * .02, 4.));\n    col = mix(col, uFog * 1.015, clamp(fb * uFogB * .85, 0., .85));\n  }\n  /* light shafts from the sun or moon through the haze */\n  if (uRays * uSunA > .004) {\n    float ang = atan(sd.y, sd.x);\n    float rays = noise(vec2(ang * 9., t * .045)) * noise(vec2(ang * 23. + 4., -t * .06));\n    col += uSunC * pow(rays, 1.4) * exp(-sl * 2.4) * uSunA * uRays * (hit < 0. ? 1. : .4);\n  }\n\n  /* dust by day, fireflies and embers by night: five depth layers with focus blur */\n  vec2 mvp = q - uMouse;\n  float mrep = exp(-dot(mvp, mvp) * 28.) * uMouseA;\n  vec2 qd = q + normalize(mvp + vec2(1e-4)) * mrep * .045;\n  for (int j = 0; j < 5; j++) {\n    float fj = float(j), dp = fj / 4.;\n    float sc = mix(2.3, 10., dp);\n    vec2 dr = vec2(t * .015 * (.55 + uWind) * (1.25 - dp) + uCam.x * mix(.95, .2, dp), uCam.y * .4 - uEmber * t * mix(.06, .025, dp));\n    vec2 gq = (qd + dr) * sc + vec2(fj * 17.3, fj * 5.1);\n    vec2 id = floor(gq), f = fract(gq) - .5;\n    float h = hash(id + fj * 31.7);\n    if (h < 1. - uDust * .34) continue;\n    vec2 o = (vec2(hash(id + 1.7), hash(id + 4.9)) - .5) * .5 + vec2(sin(t * .35 + h * 21.), cos(t * .29 + h * 13.)) * .1;\n    float d = length(f - o);\n    float rr = mix(.13, .035, dp);\n    float a = smoothstep(rr, rr * mix(.12, .65, dp), d);\n    float tw = .55 + .45 * sin(t * (1.2 + h * 2.5) + h * 40.);\n    tw *= mix(1., .65 + .35 * sin(t * 9. + h * 50.), uEmber);\n    col += uDustC * a * tw * mix(mix(.22, .4, uNight), .85, dp);\n  }\n  col += uDustC * exp(-dot(mvp, mvp) * 13.) * .08 * uNight * uMouseA;\n\n  vec2 vv = uv - .5;\n  col *= 1. - dot(vv, vv) * uVig;\n  col += (hash(fc + fract(t * 7.) * 91.7) - .5) * uGrain;\n  gl_FragColor = vec4(col, 1.);\n}\n";
   var cv = $('#world'), gl = null, U = {}, ok = false, running = false, raf = 0;
-  var scale = .55, frames = [], last = 0, t0 = performance.now(), locked = false, fpsCap = 30, fastUntil = 0;
+  var scale = .5, frames = [], last = 0, t0 = performance.now(), locked = false, fpsCap = 30, fastUntil = 0, paused = false;
   var mouse = { x: 0, y: 0, tx: 0, ty: 0, a: 0, ta: 0, seen: 0 };
   var PAL = {
     day: { zen: [.878, .914, .882], hor: [.957, .947, .894], sunC: [.97, .87, .62], l0: [.865, .893, .858], l1: [.818, .855, .815], l2: [.765, .81, .765], l3: [.705, .76, .71], fog: [.925, .935, .905], dust: [.6, .46, .2], night: 0, stars: 0, cloud: .95, rim: .2, vig: .08, grain: .016, sunA: .34, rays: .45 },
@@ -4412,17 +4443,17 @@ var World = (function () {
     return s;
   }
   var cur = fromMood(MOODS(null)), tgt = fromMood(MOODS(null));
-  var cam = { x: 0, y: 0, z: 1 }, idle = 0, idleT = 0, gust = 0, flash = 0, tau = .9, drift = { x: 0, y: 0, z: 1 }, nudge = 0, used = { x: 0, y: 0, z: 1, t: 0 };
+  var stObj = {}, cam = { x: 0, y: 0, z: 1 }, idle = 0, idleT = 0, gust = 0, flash = 0, tau = .9, drift = { x: 0, y: 0, z: 1 }, nudge = 0, used = { x: 0, y: 0, z: 1, t: 0 };
   /* Жетіқарақшы (Big Dipper) turning around Темірқазық (Polaris) with the lesson clock */
-  var DIP = [[0, 0], [.018, -.1], [.15, -.118], [.168, -.02], [.27, .018], [.36, .048], [.47, .01]];
+  var DIP = [[0, 0], [.018, -.1], [.15, -.118], [.168, -.02], [.27, .018], [.36, .048], [.47, .01]], dipBuf = new Float32Array(16);
   function dipper(rot) {
-    var pol = [.42 * Math.max(1, innerWidth / innerHeight / 1.78), .39], out = [], anchor = [pol[0] - .52, pol[1] - .2];
-    DIP.forEach(function (d) {
-      var x = anchor[0] + d[0] * .9 - pol[0], y = anchor[1] + d[1] * .9 - pol[1], c = Math.cos(rot), s = Math.sin(rot);
-      out.push(pol[0] + x * c - y * s, pol[1] + x * s + y * c);
-    });
-    out.push(pol[0], pol[1]);
-    return out;
+    var px = .42 * Math.max(1, innerWidth / innerHeight / 1.78), py = .39, ax = px - .52, ay = py - .2, c = Math.cos(rot), s = Math.sin(rot);
+    for (var i = 0; i < 7; i++) {
+      var x = ax + DIP[i][0] * .9 - px, y = ay + DIP[i][1] * .9 - py;
+      dipBuf[i * 2] = px + x * c - y * s; dipBuf[i * 2 + 1] = py + x * s + y * c;
+    }
+    dipBuf[14] = px; dipBuf[15] = py;
+    return dipBuf;
   }
   function init() {
     if (!cv) return false;
@@ -4483,7 +4514,7 @@ var World = (function () {
     gl.uniform1f(U.uCloud, cur.cloud);
     gl.uniform1f(U.uRim, cur.rim);
     var lp = (typeof clock !== 'undefined' ? clock.lessonMs / LESSON_MS : 0);
-    gl.uniform2fv(U.uDip, new Float32Array(dipper(-.35 - lp * .9 - s * .0015)));
+    gl.uniform2fv(U.uDip, dipper(-.35 - lp * .9 - s * .0015));
     gl.uniform1f(U.uGust, gust);
     gl.uniform1f(U.uVig, cur.vig);
     gl.uniform1f(U.uGrain, cur.grain);
@@ -4497,8 +4528,8 @@ var World = (function () {
   }
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    if (!running) return;
-    var dt = Math.min(.1, (now - (last || now)) / 1000), cap = now < fastUntil ? 60 : fpsCap;
+    if (!running || paused) return;
+    var dt = Math.min(.1, (now - (last || now)) / 1000), cap = fpsCap;
     if (last && now - last < 1000 / cap - 2) return;
     last = now;
     step(dt, now); draw(now);
@@ -4524,7 +4555,8 @@ var World = (function () {
     gust: function () { gust = 1.6; fastUntil = performance.now() + 2500; },
     flash: function (v) { flash = Math.max(flash, v || 1); fastUntil = performance.now() + 1200; },
     idle: function (on) { idleT = on ? 1 : 0; },
-    state: function () { return { x: used.x, y: used.y, z: used.z, t: used.t, hz: cur.hz, night: cur.night, wind: cur.wind, gust: gust, sunC: cur.sunC, l1: cur.l1, l0: cur.l0, l3: cur.l3, fog: cur.fog, storm: cur.storm, idle: idle }; },
+    state: function () { var o = stObj; o.x = used.x; o.y = used.y; o.z = used.z; o.t = used.t; o.hz = cur.hz; o.night = cur.night; o.wind = cur.wind; o.gust = gust; o.sunC = cur.sunC; o.l1 = cur.l1; o.l0 = cur.l0; o.l3 = cur.l3; o.fog = cur.fog; o.storm = cur.storm; o.idle = idle; return o; },
+    pause: function (v) { paused = !!v; if (!v) last = 0; },
     quality: function () { return { scale: scale, fps: fpsCap }; },
     setScale: function (v, fps) { scale = v; frames = []; if (fps) fpsCap = fps; locked = true; resize(); }
   };
@@ -4558,7 +4590,7 @@ var Ridge = (function () {
 
 /* ------------------------------------------------------- life behind the panels: riders, an eagle, tumbleweeds, lightning */
 var Life = (function () {
-  var cv = $('#life'), ctx = cv && cv.getContext('2d'), W = 0, H = 0, raf = 0, on = false, last = 0;
+  var cv = $('#life'), ctx = cv && cv.getContext('2d'), W = 0, H = 0, raf = 0, on = false, last = 0, dirty = false, paused = false;
   var want = [], riders = null, eagle = null, tumbles = [], bolt = null, nextBolt = 0, nextTumble = 0, nextRide = 0;
   function size() { if (!cv || (W === innerWidth && H === innerHeight)) return; W = innerWidth; H = innerHeight; cv.width = W; cv.height = H; }
   function col(st, a) {
@@ -4591,7 +4623,7 @@ var Life = (function () {
     for (var i = 0; i < n; i++) riders.m.push({ o: i * (far ? 22 : 34) + Math.random() * 10, ph: Math.random() * 6, s: .9 + Math.random() * .2, spear: Math.random() < .5 });
   }
   function drawRiders(st, dt) {
-    if (!riders) return;
+    if (!riders) return false;
     var far = riders.far, k = far ? 0 : 1, h = (far ? 15 : 24) * (H / 900), dir = riders.dir;
     riders.x += dir * riders.v * dt;
     var fill = col(st, far ? .55 : .9), dust = st.night > .5 ? 'rgba(40,60,50,.25)' : 'rgba(200,185,150,.22)';
@@ -4606,6 +4638,7 @@ var Life = (function () {
       rider(x, y, h * m.s, m.ph, dir, fill, m.spear);
     });
     if (!alive) riders = null;
+    return true;
   }
   function drawEagle(st, dt, t) {
     if (!eagle) eagle = { a: Math.random() * 6, cx: W * (.3 + Math.random() * .4), cy: H * .2, r: W * .16, flap: 0 };
@@ -4617,6 +4650,7 @@ var Life = (function () {
     ctx.fillStyle = col(st, st.night > .5 ? .8 : .55);
     ctx.beginPath(); ctx.moveTo(-2.4, -wing * 1.2); ctx.quadraticCurveTo(-1.2, -.5 - wing, 0, .1); ctx.quadraticCurveTo(1.2, -.5 - wing, 2.4, -wing * 1.2); ctx.quadraticCurveTo(1.2, -.05, 0, .45); ctx.quadraticCurveTo(-1.2, -.05, -2.4, -wing * 1.2); ctx.fill();
     ctx.restore();
+    return true;
   }
   var tSprite = null;
   function tumbleSprite() {
@@ -4635,6 +4669,7 @@ var Life = (function () {
       ctx.drawImage(tumbleSprite(), -b.s * .6, -b.s * .6, b.s * 1.2, b.s * 1.2); ctx.restore();
       return b.x < W + 80;
     });
+    return tumbles.length > 0;
   }
   function drawBolt(st, t) {
     if (t > nextBolt) {
@@ -4643,24 +4678,27 @@ var Life = (function () {
       bolt = { pts: pts, until: t + .22 }; nextBolt = t + 6 + Math.random() * 9;
       World.flash(.7); Sfx.thunder(.6 + Math.random() * .8);
     }
-    if (!bolt || t > bolt.until) return;
+    if (!bolt || t > bolt.until) return false;
     ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.shadowColor = 'rgba(210,225,255,.9)'; ctx.shadowBlur = 14; ctx.lineWidth = 2;
     ctx.beginPath(); bolt.pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); ctx.restore();
+    return true;
   }
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    if (!on || document.hidden) return;
+    if (!on || paused || document.hidden) return;
     if (last && now - last < 31) return;
     var dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
-    var st = World.state(), t = now / 1000;
-    ctx.clearRect(0, 0, W, H);
+    var st = World.state(), t = now / 1000, drew = false;
+    /* an empty frame is cleared once, then left alone */
+    if (dirty) ctx.clearRect(0, 0, W, H);
     if (want.indexOf('riders') >= 0 || want.indexOf('riders-far') >= 0) {
       if (!riders && t > nextRide) { startRide(want.indexOf('riders') < 0); nextRide = t + (st.idle > .5 ? 6 : 14) + Math.random() * 8; }
     }
-    drawRiders(st, dt);
-    if (want.indexOf('eagle') >= 0) drawEagle(st, dt, t); else eagle = null;
-    if (want.indexOf('tumble') >= 0 || tumbles.length) drawTumbles(st, dt, t);
-    if (want.indexOf('lightning') >= 0) drawBolt(st, t);
+    if (drawRiders(st, dt)) drew = true;
+    if (want.indexOf('eagle') >= 0) { if (drawEagle(st, dt, t)) drew = true; } else eagle = null;
+    if ((want.indexOf('tumble') >= 0 || tumbles.length) && drawTumbles(st, dt, t)) drew = true;
+    if (want.indexOf('lightning') >= 0 && drawBolt(st, t)) drew = true;
+    dirty = drew;
   }
   addEventListener('resize', size);
   return {
@@ -4669,17 +4707,21 @@ var Life = (function () {
       if (had !== want.join()) { if (want.indexOf('riders') < 0 && want.indexOf('riders-far') < 0) riders = null; nextRide = performance.now() / 1000 + 1.5; nextTumble = performance.now() / 1000 + 1.5; nextBolt = performance.now() / 1000 + 2.5; }
     },
     start: function () { if (!cv) return; size(); on = true; if (!raf) raf = requestAnimationFrame(loop); },
-    stop: function () { on = false; if (ctx) ctx.clearRect(0, 0, W, H); }
+    stop: function () { on = false; dirty = false; if (ctx) ctx.clearRect(0, 0, W, H); },
+    pause: function (v) { paused = !!v; }
   };
 })();
 
 /* ------------------------------------------------------- foreground: what floats between the viewer and the panels */
 var FX = (function () {
-  var cv = $('#fx'), ctx = cv && cv.getContext('2d'), W = 0, H = 0, raf = 0, on = false, last = 0;
+  var cv = $('#fx'), ctx = cv && cv.getContext('2d'), W = 0, H = 0, raf = 0, on = false, last = 0, dirty = false, paused = false;
   var kind = 'dust', amb = [], bursts = [], storm = null, flashA = 0, sprites = {};
+  /* grains are drawn as tiny squares, batched by brightness: a few fill() calls a frame instead of thousands of drawImage() */
+  var NB = 8, BX = [], BY = [], BS = [], BN = new Int32Array(NB);
+  for (var bi = 0; bi < NB; bi++) { BX.push(new Float32Array(1800)); BY.push(new Float32Array(1800)); BS.push(new Float32Array(1800)); }
   function size() { if (!cv || (W === innerWidth && H === innerHeight)) return; W = innerWidth; H = innerHeight; cv.width = W; cv.height = H; seed(); }
   function sprite(name, rgb, hard) {
-    var k = name + rgb; if (sprites[k]) return sprites[k];
+    var k = name + rgb + (hard ? 1 : 0); if (sprites[k]) return sprites[k];
     var c = document.createElement('canvas'), x, g; c.width = c.height = 64; x = c.getContext('2d');
     g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(hard ? .25 : .05, 'rgba(' + rgb + ',' + (hard ? .9 : .6) + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
@@ -4687,44 +4729,55 @@ var FX = (function () {
     return (sprites[k] = c);
   }
   var KINDS = {
-    dust: { n: 26, big: 7, rgb: '255,246,220', mode: 'source-over' },
-    mist: { n: 14, big: 9, rgb: '255,255,250', mode: 'source-over', fog: true },
-    sand: { n: 110, big: 4, rgb: '196,164,112', mode: 'source-over', streak: true },
-    ember: { n: 46, big: 6, rgb: '255,150,60', mode: 'lighter', rise: true },
-    rain: { n: 120, big: 0, rgb: '205,220,228', mode: 'source-over', rain: true },
-    firefly: { n: 20, big: 5, rgb: '226,214,130', mode: 'lighter', wander: true },
+    dust: { n: 22, big: 6, rgb: '255,246,220', mode: 'source-over' },
+    mist: { n: 12, big: 8, rgb: '255,255,250', mode: 'source-over', fog: true },
+    sand: { n: 90, big: 4, rgb: '196,164,112', mode: 'source-over', streak: true },
+    ember: { n: 40, big: 6, rgb: '255,150,60', mode: 'lighter', rise: true },
+    rain: { n: 100, big: 0, rgb: '205,220,228', mode: 'source-over', rain: true },
+    firefly: { n: 18, big: 5, rgb: '226,214,130', mode: 'lighter', wander: true },
     none: { n: 0, big: 0, rgb: '0,0,0' }
   };
   function seed() {
-    var K = KINDS[kind] || KINDS.none, area = Math.min(1.6, (W * H) / (1366 * 768));
+    var K = KINDS[kind] || KINDS.none, area = Math.min(1.5, (W * H) / (1366 * 768));
     amb = [];
-    for (var i = 0; i < Math.round(K.n * area); i++) amb.push(newP(K, false));
-    for (var j = 0; j < K.big; j++) amb.push(newP(K, true));
+    for (var i = 0; i < Math.round(K.n * area); i++) amb.push(newP(false));
+    for (var j = 0; j < K.big; j++) amb.push(newP(true));
   }
-  function newP(K, big) {
+  function newP(big) {
     return { x: Math.random() * W, y: Math.random() * H, z: big ? .2 + Math.random() * .3 : .5 + Math.random() * .5, big: big, ph: Math.random() * 6.28, s: Math.random(), v: .5 + Math.random() };
   }
   function drawAmb(dt, t, wind) {
-    var K = KINDS[kind]; if (!K || !K.n && !K.big) return;
+    var K = KINDS[kind]; if (!K || !amb.length) return false;
+    var i, p;
+    if (K.rain || K.streak) {
+      /* streaks: move them all, then draw in two brightness levels, one path each */
+      for (i = 0; i < amb.length; i++) {
+        p = amb[i]; if (p.big) continue;
+        if (K.rain) { p.x += (-90 - wind * 60) * dt * p.v; p.y += (900 + p.v * 500) * dt; if (p.y > H + 40) { p.y = -40; p.x = Math.random() * (W + 200); } }
+        else { p.x += (260 + wind * 260) * dt * p.v; p.y += Math.sin(t * 2 + p.ph) * 20 * dt; if (p.x > W + 40) { p.x = -40; p.y = H * (.2 + Math.random() * .8); } }
+      }
+      var dx = K.rain ? 6 + wind * 4 : 0;
+      ctx.strokeStyle = 'rgb(' + K.rgb + ')'; ctx.lineWidth = K.rain ? 1.1 : 1;
+      for (var lvl = 0; lvl < 2; lvl++) {
+        ctx.globalAlpha = K.rain ? (lvl ? .24 : .13) : (lvl ? .3 : .15);
+        ctx.beginPath();
+        for (i = 0; i < amb.length; i++) {
+          p = amb[i]; if (p.big || (p.s > .5 ? 1 : 0) !== lvl) continue;
+          if (K.rain) { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + dx, p.y - 26 - p.v * 14); }
+          else { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 8 - p.v * 22, p.y + 1); }
+        }
+        ctx.stroke();
+      }
+    }
     ctx.globalCompositeOperation = K.mode || 'source-over';
-    amb.forEach(function (p) {
+    for (i = 0; i < amb.length; i++) {
+      p = amb[i];
+      if ((K.rain || K.streak) && !p.big) continue;
       if (K.fog && p.big) {
         p.x += (8 + p.v * 10) * dt; if (p.x > W + 400) p.x = -400;
-        var r = 260 + p.s * 300, yy = H * .62 + p.s * H * .3;
+        var rf = 260 + p.s * 300, yy = H * .62 + p.s * H * .3;
         ctx.globalAlpha = .07 + .04 * Math.sin(t * .2 + p.ph);
-        ctx.drawImage(sprite('soft', K.rgb), p.x - r, yy - r * .45, r * 2, r * .9); return;
-      }
-      if (K.rain && !p.big) {
-        p.x += (-90 - wind * 60) * dt * p.v; p.y += (900 + p.v * 500) * dt;
-        if (p.y > H + 40) { p.y = -40; p.x = Math.random() * (W + 200); }
-        ctx.globalAlpha = .1 + p.s * .14; ctx.strokeStyle = 'rgba(' + K.rgb + ',1)'; ctx.lineWidth = .8 + p.z;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 6 + wind * 4, p.y - 26 - p.v * 14); ctx.stroke(); return;
-      }
-      if (K.streak && !p.big) {
-        p.x += (260 + wind * 260) * dt * p.v; p.y += Math.sin(t * 2 + p.ph) * 20 * dt;
-        if (p.x > W + 40) { p.x = -40; p.y = H * (.2 + Math.random() * .8); }
-        ctx.globalAlpha = .1 + p.s * .22; ctx.strokeStyle = 'rgba(' + K.rgb + ',1)'; ctx.lineWidth = .6 + p.z;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 8 - p.v * 22, p.y + 1); ctx.stroke(); return;
+        ctx.drawImage(sprite('soft', K.rgb), p.x - rf, yy - rf * .45, rf * 2, rf * .9); continue;
       }
       if (K.rise && !p.big) { p.y -= (24 + p.v * 30) * dt; p.x += Math.sin(t * 1.3 + p.ph) * 14 * dt + wind * 6 * dt; if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; } }
       else if (K.wander) { p.x += Math.cos(t * .3 + p.ph * 3) * 14 * dt; p.y += Math.sin(t * .25 + p.ph * 2) * 10 * dt; }
@@ -4735,37 +4788,71 @@ var FX = (function () {
       else { r = (K.wander ? 6 : K.rise ? 4.5 : 3) * p.z + 1; a = K.wander ? (.35 + .65 * Math.max(0, Math.sin(t * 1.7 + p.ph * 5))) : K.rise ? (.5 + .5 * Math.sin(t * 9 + p.ph * 7)) * .8 : .35 + .25 * p.s; }
       ctx.globalAlpha = a;
       ctx.drawImage(sprite('soft', K.rgb, !p.big), p.x - r, p.y - r, r * 2, r * 2);
-    });
+    }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    return true;
+  }
+  function grain(x, y, s, a) {
+    if (a < .03 || x < -4 || y < -4 || x > W + 4 || y > H + 4) return;
+    var b = Math.min(NB - 1, (a * NB) | 0), n = BN[b];
+    if (n >= 1800) return;
+    BX[b][n] = x; BY[b][n] = y; BS[b][n] = s; BN[b] = n + 1;
+  }
+  function flushGrains(rgb) {
+    ctx.fillStyle = 'rgb(' + rgb + ')';
+    for (var b = 0; b < NB; b++) {
+      var n = BN[b]; if (!n) continue;
+      ctx.globalAlpha = (b + .6) / NB;
+      ctx.beginPath();
+      var X = BX[b], Y = BY[b], S = BS[b];
+      for (var i = 0; i < n; i++) { var s = S[i]; ctx.rect(X[i] - s * .5, Y[i] - s * .5, s, s); }
+      ctx.fill();
+      BN[b] = 0;
+    }
+    ctx.globalAlpha = 1;
   }
   /* transient particles: bursts, sand from text, sand into text */
   function drawBursts(dt) {
     bursts = bursts.filter(function (b) {
       b.t += dt;
-      var k = Math.min(1, b.t / b.dur), alive = b.t < b.dur + (b.hold || 0);
-      ctx.globalCompositeOperation = b.mode || 'source-over';
-      var spr = sprite('soft', b.rgb, true);
-      b.p.forEach(function (p) {
-        if (b.form) {
-          var e = 1 - Math.pow(1 - Math.min(1, Math.max(0, (k - p.d) / (1 - p.d))), 3);
-          var x = p.sx + (p.tx - p.sx) * e + Math.sin(b.t * 3 + p.ph) * 6 * (1 - e), y = p.sy + (p.ty - p.sy) * e + Math.cos(b.t * 2.6 + p.ph) * 6 * (1 - e);
-          ctx.globalAlpha = (.25 + .75 * e) * (b.fade ? Math.max(0, 1 - (b.t - b.dur) / (b.hold || 1)) : 1);
-          ctx.drawImage(spr, x - p.r, y - p.r, p.r * 2, p.r * 2);
-        } else {
-          p.vx += (b.wind || 0) * dt + Math.sin(b.t * 4 + p.ph) * (b.swirl || 0) * dt; p.vy += (b.g || 0) * dt;
-          p.x += p.vx * dt; p.y += p.vy * dt;
+      var k = Math.min(1, b.t / b.dur), alive = b.t < b.dur + (b.hold || 0), i, p, P = b.p;
+      if (b.mode === 'lighter') {
+        /* few glowing sparks: soft sprites */
+        ctx.globalCompositeOperation = 'lighter';
+        var spr = sprite('soft', b.rgb, true);
+        for (i = 0; i < P.length; i++) {
+          p = P[i];
+          p.vx += (b.wind || 0) * dt; p.vy += (b.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
           ctx.globalAlpha = Math.max(0, 1 - k) * p.a;
           ctx.drawImage(spr, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
         }
-      });
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        return alive;
+      }
+      if (b.form) {
+        var fade = b.fade ? Math.max(0, 1 - (b.t - b.dur) / (b.hold || 1)) : 1, wob = b.t * 3;
+        for (i = 0; i < P.length; i++) {
+          p = P[i];
+          var u = (k - p.d) / (1 - p.d), e = u <= 0 ? 0 : u >= 1 ? 1 : 1 - (1 - u) * (1 - u) * (1 - u), w = 6 * (1 - e);
+          grain(p.sx + (p.tx - p.sx) * e + Math.sin(wob + p.ph) * w, p.sy + (p.ty - p.sy) * e + Math.cos(wob * .87 + p.ph) * w, p.r * 1.1, (.25 + .75 * e) * fade);
+        }
+      } else {
+        var fa = Math.max(0, 1 - k), sw = (b.swirl || 0) * dt, wd = (b.wind || 0) * dt, gv = (b.g || 0) * dt, s4 = b.t * 4;
+        for (i = 0; i < P.length; i++) {
+          p = P[i];
+          p.vx += wd + (sw ? Math.sin(s4 + p.ph) * sw : 0); p.vy += gv;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          grain(p.x, p.y, p.r * 1.1, fa * p.a);
+        }
+      }
+      flushGrains(b.rgb);
       return alive;
     });
   }
   function drawStorm(dt) {
-    if (!storm) return;
+    if (!storm) return false;
     storm.t += dt; var k = storm.t / storm.dur;
-    if (k >= 1) { storm = null; return; }
+    if (k >= 1) { storm = null; return false; }
     /* hits fast, clears slowly: the title is revealed as the sand thins out */
     var veil = k < .18 ? k / .18 : Math.pow(1 - (k - .18) / .82, 1.7), x0 = W * (k * 2.6 - 1.3);
     var g = ctx.createLinearGradient(x0, 0, x0 + W * 1.3, 0);
@@ -4773,41 +4860,53 @@ var FX = (function () {
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(190,160,110,' + (.34 * veil) + ')'; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(214,186,138,.5)'; ctx.lineWidth = 1.2;
-    for (var i = 0; i < 260 * veil; i++) { var y = (i * 97.3 + storm.t * 37) % H, x = ((i * 211.7 + storm.t * 2200 * (1 + (i % 5) * .2)) % (W + 400)) - 200; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 30 - (i % 7) * 9, y + 2); ctx.stroke(); }
+    ctx.beginPath();
+    for (var i = 0, n = Math.round(200 * veil); i < n; i++) { var y = (i * 97.3 + storm.t * 37) % H, x = ((i * 211.7 + storm.t * 2200 * (1 + (i % 5) * .2)) % (W + 400)) - 200; ctx.moveTo(x, y); ctx.lineTo(x - 30 - (i % 7) * 9, y + 2); }
+    ctx.stroke();
+    return true;
   }
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    if (!on || document.hidden) return;
+    if (!on || paused || document.hidden) return;
     var busy = bursts.length || storm || flashA > .01;
     if (!busy && last && now - last < 31) return;
+    if (!busy && !amb.length) { if (dirty) { ctx.clearRect(0, 0, W, H); dirty = false; } last = now; return; }
     var dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
     var t = now / 1000, wind = World.state().wind || .7;
     ctx.clearRect(0, 0, W, H);
     drawAmb(dt, t, wind);
     drawStorm(dt);
-    drawBursts(dt);
+    if (bursts.length) drawBursts(dt);
     if (flashA > .01) { ctx.fillStyle = 'rgba(240,246,255,' + flashA + ')'; ctx.fillRect(0, 0, W, H); flashA *= Math.exp(-dt * 9); }
+    dirty = true;
   }
-  /* sample text in a box into particle positions, using the page's own fonts */
+  /* sample text into particle positions, using the page's own fonts; only the text's own box is read back */
   function sampleWords(els, step) {
-    var c = document.createElement('canvas'); c.width = W; c.height = H;
-    var x = c.getContext('2d'), out = [];
+    var L = Infinity, T = Infinity, R = -Infinity, B = -Infinity, rs = [];
+    els.forEach(function (el) { var r = el.getBoundingClientRect(); rs.push(r); if (!r.width) return; L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
+    if (!(R > L)) return [];
+    L = Math.max(0, Math.floor(L - 12)); T = Math.max(0, Math.floor(T - 12)); R = Math.min(W, Math.ceil(R + 12)); B = Math.min(H, Math.ceil(B + 12));
+    var w = R - L, h = B - T; if (w < 2 || h < 2) return [];
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', { willReadFrequently: true }), out = [];
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
-    els.forEach(function (el) {
-      var r = el.getBoundingClientRect(), cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
-      if (!r.width) return;
+    els.forEach(function (el, i) {
+      var r = rs[i]; if (!r.width) return;
+      var cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
       x.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
       var m = x.measureText(el.textContent), asc = m.actualBoundingBoxAscent || fs * .72, desc = m.actualBoundingBoxDescent || fs * .2;
-      x.fillText(el.textContent, r.left, r.top + (r.height - (asc + desc)) / 2 + asc);
+      x.fillText(el.textContent, r.left - L, r.top - T + (r.height - (asc + desc)) / 2 + asc);
     });
-    var d = x.getImageData(0, 0, W, H).data;
-    for (var yy = 0; yy < H; yy += step) for (var xx = 0; xx < W; xx += step) if (d[(yy * W + xx) * 4 + 3] > 120) out.push([xx, yy]);
+    var d = x.getImageData(0, 0, w, h).data;
+    /* jittered, so the grains never line up into a visible grid */
+    for (var yy = 0; yy < h; yy += step) for (var xx = 0; xx < w; xx += step) if (d[(yy * w + xx) * 4 + 3] > 120) out.push([xx + L + (Math.random() - .5) * step, yy + T + (Math.random() - .5) * step]);
     return out;
   }
   function trim(pts, max) { if (pts.length <= max) return pts; var k = pts.length / max, o = []; for (var i = 0; i < max; i++) o.push(pts[Math.floor(i * k)]); return o; }
   return {
     start: function () { if (!cv) return; size(); on = true; if (!raf) raf = requestAnimationFrame(loop); },
-    stop: function () { on = false; if (ctx) ctx.clearRect(0, 0, W, H); bursts = []; storm = null; },
+    stop: function () { on = false; dirty = false; if (ctx) ctx.clearRect(0, 0, W, H); bursts = []; storm = null; },
+    pause: function (v) { paused = !!v; if (!v) last = 0; },
     mood: function (k) { if (k !== kind) { kind = k || 'none'; seed(); } },
     burst: function (x, y, o) {
       o = o || {}; var n = o.n || 24, p = [];
@@ -4817,23 +4916,23 @@ var FX = (function () {
     /* the words turn to sand and blow away */
     dissolve: function (els, done) {
       if (!on || !els.length) { if (done) done(); return; }
-      var pts = trim(sampleWords(els, 3), 2600), cs = getComputedStyle(els[0]), rgb = cs.color.replace(/rgba?\(|\)/g, '').split(',').slice(0, 3).join(',');
+      var pts = trim(sampleWords(els, 4), 1500), cs = getComputedStyle(els[0]), rgb = cs.color.replace(/rgba?\(|\)/g, '').split(',').slice(0, 3).join(',');
       els.forEach(function (e) { e.style.visibility = 'hidden'; });
-      bursts.push({ t: 0, dur: 2.1, rgb: rgb, g: -30, wind: 420, swirl: 260, p: pts.map(function (q) { return { x: q[0], y: q[1], vx: 40 + Math.random() * 120 + (q[0] / W) * 120, vy: -20 - Math.random() * 60, r: 1.6 + Math.random() * 1.2, a: .9, ph: Math.random() * 6 }; }) });
+      bursts.push({ t: 0, dur: 2.1, rgb: rgb, g: -30, wind: 420, swirl: 260, p: pts.map(function (q) { return { x: q[0], y: q[1], vx: 40 + Math.random() * 120 + (q[0] / W) * 120, vy: -20 - Math.random() * 60, r: 1.8 + Math.random() * 1.3, a: .9, ph: Math.random() * 6 }; }) });
       if (done) setTimeout(done, 400);
     },
     /* sand gathers into the words, then the real text takes over */
     form: function (els, done, o) {
       o = o || {};
       if (!on || !els.length) { if (done) done(); return; }
-      var pts = trim(sampleWords(els, 3), 2400), rgb = o.rgb || '238,241,234';
-      bursts.push({ t: 0, dur: o.dur || 1.25, hold: .45, fade: true, form: true, rgb: rgb, p: pts.map(function (q) { return { sx: q[0] + (Math.random() - .5) * W * .7, sy: H * (.75 + Math.random() * .35), tx: q[0], ty: q[1], r: 1.5 + Math.random(), d: Math.random() * .35, ph: Math.random() * 6 }; }) });
+      var pts = trim(sampleWords(els, 3), 1400), rgb = o.rgb || '238,241,234';
+      bursts.push({ t: 0, dur: o.dur || 1.25, hold: .45, fade: true, form: true, rgb: rgb, p: pts.map(function (q) { return { sx: q[0] + (Math.random() - .5) * W * .7, sy: H * (.75 + Math.random() * .35), tx: q[0], ty: q[1], r: 1.6 + Math.random(), d: Math.random() * .35, ph: Math.random() * 6 }; }) });
       setTimeout(function () { if (done) done(); }, (o.dur || 1.25) * 1000);
     },
     /* sand gathers into any set of target points (used for the ornaments at the end) */
     formPoints: function (pts, rgb, dur) {
       if (!on) return;
-      bursts.push({ t: 0, dur: dur || 1.6, hold: .6, fade: true, form: true, rgb: rgb, p: pts.map(function (q) { return { sx: q[0] + (Math.random() - .5) * W * .8, sy: q[1] + H * (.4 + Math.random() * .5), tx: q[0], ty: q[1], r: 1.4 + Math.random(), d: Math.random() * .3, ph: Math.random() * 6 }; }) });
+      bursts.push({ t: 0, dur: dur || 1.6, hold: .6, fade: true, form: true, rgb: rgb, p: pts.map(function (q) { return { sx: q[0] + (Math.random() - .5) * W * .8, sy: q[1] + H * (.4 + Math.random() * .5), tx: q[0], ty: q[1], r: 1.5 + Math.random(), d: Math.random() * .3, ph: Math.random() * 6 }; }) });
     },
     /* sand gathers into the exact shape of an ornament (rasterised from its own symbol) */
     formSvg: function (svg, rgb, dur) {
@@ -4842,11 +4941,11 @@ var FX = (function () {
       if (!r.width || !sym) return;
       var w = Math.round(r.width), h = Math.round(r.height), img = new Image(), self = this;
       img.onload = function () {
-        var c = document.createElement('canvas'), x; c.width = w; c.height = h; x = c.getContext('2d');
+        var c = document.createElement('canvas'), x; c.width = w; c.height = h; x = c.getContext('2d', { willReadFrequently: true });
         x.drawImage(img, 0, 0, w, h);
         var d = x.getImageData(0, 0, w, h).data, pts = [];
-        for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx += 2) if (d[(yy * w + xx) * 4 + 3] > 90) pts.push([r.left + xx, r.top + yy]);
-        self.formPoints(trim(pts, 650), rgb, dur);
+        for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx += 2) if (d[(yy * w + xx) * 4 + 3] > 90) pts.push([r.left + xx + Math.random() * 2 - 1, r.top + yy + Math.random() * 2 - 1]);
+        self.formPoints(trim(pts, 420), rgb, dur);
       };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (sym.getAttribute('viewBox') || '0 0 100 100') + '" width="' + w + '" height="' + h + '" style="color:rgb(' + rgb + ')">' + sym.innerHTML + '</svg>');
     },
@@ -4860,7 +4959,12 @@ var FX = (function () {
 var Sfx = (function () {
   var on = store.get('sfx', false), ac = null, master = null, wind = null, rain = null, plucks = {}, ducked = false, windLevel = .045, lastFx = '';
   function ctx() { if (ac) return ac; ac = audioCtx(); if (!ac) return null; master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination); return ac; }
+  var bufCache = {};
   function noiseBuf(sec, brown) {
+    var key = sec + (brown ? 'b' : 'w'); if (bufCache[key]) return bufCache[key];
+    return (bufCache[key] = makeNoise(sec, brown));
+  }
+  function makeNoise(sec, brown) {
     var n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), l = 0;
     for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; if (brown) { l = (l + .02 * w) / 1.02; d[i] = l * 3.4; } else d[i] = w; }
     return b;
@@ -4891,13 +4995,13 @@ var Sfx = (function () {
   function whoosh(dir, len) {
     if (!on || !ctx()) return;
     len = len || 1;
-    var t = ac.currentTime, src = ac.createBufferSource(); src.buffer = noiseBuf(1.6 * len, false);
+    var t = ac.currentTime, src = ac.createBufferSource(); src.buffer = noiseBuf(4, false);
     var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.3;
     bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(1500, t + .4 * len); bp.frequency.exponentialRampToValueAtTime(380, t + 1.1 * len);
     var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t + .34 * len); g.gain.exponentialRampToValueAtTime(.0008, t + 1.25 * len);
     var out = g;
     if (ac.createStereoPanner) { var p = ac.createStereoPanner(); p.pan.setValueAtTime(-.6 * dir, t); p.pan.linearRampToValueAtTime(.6 * dir, t + 1.1 * len); g.connect(p); out = p; }
-    src.connect(bp); bp.connect(g); out.connect(master); src.start(t); src.stop(t + 1.5 * len);
+    src.connect(bp); bp.connect(g); out.connect(master); src.start(t, Math.random() * .8); src.stop(t + Math.min(3, 1.5 * len));
   }
   function pluckBuf(f) {
     if (plucks[f]) return plucks[f];
@@ -4977,13 +5081,14 @@ var Space = (function () {
   function lerp(a, b, e) { return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z + (b.z - a.z) * e, yaw: a.yaw + (b.yaw - a.yaw) * e, pitch: a.pitch + (b.pitch - a.pitch) * e }; }
   function back(c, lift) { var v = rotY(rotX([0, 0, lift], c.pitch), c.yaw); return { x: c.x + v[0], y: c.y + v[1], z: c.z + v[2], yaw: c.yaw, pitch: c.pitch }; }
   function smooth(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  /* returns the panel's depth; z-order is set by the flight, and only when it flips */
   function place(el, camM, p, mul) {
     var rel = camM.multiply(mat(p)), z = rel.m43;
     var fade = Math.max(0, Math.min(1, (P * .5 - z) / (P * .28))) * Math.max(0, Math.min(1, (z + 9000) / 3000)) * (mul === undefined ? 1 : mul);
     el.style.transform = rel.toString();
-    el.style.opacity = fade.toFixed(3);
-    el.style.zIndex = String(Math.round(5000 + z / 10));
-    el.style.visibility = fade < .01 ? 'hidden' : '';
+    var o = fade.toFixed(2); if (el.__o !== o) { el.__o = o; el.style.opacity = o; }
+    var v = fade < .01 ? 'hidden' : ''; if (el.__v !== v) { el.__v = v; el.style.visibility = v; }
+    return z;
   }
   /* the steppe camera follows the panel camera */
   function sync(c, lift) {
@@ -4995,12 +5100,12 @@ var Space = (function () {
     if (!flight) return;
     var f = flight; flight = null;
     cancelAnimationFrame(f.raf);
-    [f.a, f.b].forEach(function (el) { el.style.transform = ''; el.style.opacity = ''; el.style.zIndex = ''; el.style.visibility = ''; el.classList.remove('in-space'); });
+    [f.a, f.b].forEach(function (el) { el.style.transform = ''; el.style.opacity = ''; el.style.zIndex = ''; el.style.visibility = ''; el.__o = el.__v = el.__z = undefined; el.classList.remove('in-space'); });
     f.a.classList.remove('is-leaving');
     var bp = poses[f.bi]; sync(bp, 0);
     if (f.done) f.done(snap);
-    /* anything that measured itself while flying (map pins, connector lines) measures again at rest */
-    dispatchEvent(new Event('resize'));
+    /* only the landed slide re-measures what it laid out while flying (connector lines) */
+    f.b.dispatchEvent(new CustomEvent('cine:settle', { bubbles: true }));
   }
   function fly(ai, bi, o, done) {
     finish(true);
@@ -5014,7 +5119,8 @@ var Space = (function () {
       var c = back(lerp(A, B, e), lift);
       if (o.sway) c.yaw += Math.sin(Math.PI * t) * o.sway;
       var camM = mat(c).inverse();
-      place(a, camM, A, o.fadeA ? 1 - smooth(o.fadeA[0], o.fadeA[1], t) : 1); place(b, camM, B);
+      var za = place(a, camM, A, o.fadeA ? 1 - smooth(o.fadeA[0], o.fadeA[1], t) : 1), zb = place(b, camM, B), front = za >= zb ? a : b;
+      if (front.__z !== 1) { front.__z = 1; front.style.zIndex = '6'; var rear = front === a ? b : a; rear.__z = 0; rear.style.zIndex = '5'; }
       sync(c, lift);
       if (o.onT) o.onT(t);
       if (!mid && t > (o.midAt || .55)) { mid = true; if (o.onMid) o.onMid(); }
@@ -5030,7 +5136,7 @@ var Space = (function () {
 /* ------------------------------------------------------- the director */
 var Cine = (function () {
   var on = store.get('cine', true) && World.ok() && !RM;
-  var chapterEl = $('#chapter'), busy = null, timers = [];
+  var chapterEl = $('#chapter'), busy = null, timers = [], swapT = 0;
   var CH = {
     1: ['1-кезең', 'Ұйымдастыру', '3 минут', null, null, 'sand'],
     2: ['2-кезең', 'Үй тапсырмасын тексеру', '4 минут', null, null, 'rise'],
@@ -5118,6 +5224,7 @@ var Cine = (function () {
   /* the one call deck.go() makes */
   function swap(from, to, dir, idx) {
     var fi = slides.indexOf(from), ti = idx;
+    swapT = performance.now();
     clearTimers();
     if (busy) { var f = busy; busy = null; chapterEl.className = 'chapter'; f(); }
     Space.finish(true);
@@ -5209,9 +5316,15 @@ var Cine = (function () {
   });
 
   /* 3D tilt with a moving glare on cards */
-  var TILT = '.task, .col, .lvl, .pz, .gcard, .steps3 li, .answer__part, .rq, .descr', tiltEl = null;
+  var TILT = '.task, .col, .lvl, .pz, .gcard, .steps3 li, .answer__part, .rq, .descr', tiltEl = null, tiltEv = null, tiltRaf = 0;
   document.addEventListener('pointermove', function (e) {
     if (!on || e.pointerType === 'touch') return;
+    tiltEv = e;
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltFrame);
+  }, { passive: true });
+  function tiltFrame() {
+    tiltRaf = 0;
+    var e = tiltEv; if (!e || Space.busy()) return;
     var el = e.target.closest && e.target.closest(TILT);
     if (tiltEl && tiltEl !== el) untilt();
     if (!el) return;
@@ -5219,7 +5332,7 @@ var Cine = (function () {
     var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, big = r.width > 520 ? .45 : 1;
     el.style.setProperty('--rx', (-y * 5 * big).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 6 * big).toFixed(2) + 'deg');
     el.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); el.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
-  }, { passive: true });
+  }
   function untilt() {
     if (!tiltEl) return;
     var el = tiltEl; tiltEl = null;
@@ -5234,6 +5347,9 @@ var Cine = (function () {
   return {
     on: function () { return on; }, set: setOn, toggle: function () { setOn(!on); },
     swap: swap, enter: enter, busy: function () { return !!busy || Space.busy(); }, skip: skip, readSync: readSync,
+    age: function () { return performance.now() - swapT; },
+    /* an overlay or the blank screen covers the world: stop drawing it */
+    pause: function (v) { World.pause(v); Life.pause(v); FX.pause(v); },
     exit: function () { clearTimers(); Space.finish(true); busy = null; if (chapterEl) chapterEl.className = 'chapter'; slides.forEach(clean); readSync(); }
   };
 })();
