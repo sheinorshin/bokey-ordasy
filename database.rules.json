@@ -1,0 +1,89 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && data.child('owner').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && !newData.exists()))",
+        ".validate": "$room.length === 6 && newData.hasChildren(['owner', 'state'])",
+        "owner": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
+        "created": { ".validate": "newData.isNumber()" },
+        "title": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "state": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+          ".validate": "newData.hasChildren(['open'])",
+          "open": {
+            "hw": { ".validate": "newData.isBoolean()" },
+            "t3": { ".validate": "newData.isBoolean()" },
+            "final": { ".validate": "newData.isBoolean()" },
+            "$x": { ".validate": false }
+          },
+          "cur": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "key": { "$i": { ".validate": "newData.isNumber()" } },
+          "t": { ".validate": "newData.isNumber()" },
+          "$x": { ".validate": false }
+        },
+        "students": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && ((auth.uid === $uid && root.child('rooms').child($room).child('owner').exists()) || root.child('rooms').child($room).child('owner').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['name', 'group'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 60" },
+            "group": { ".validate": "newData.val() === 'naryn' || newData.val() === 'tastobe' || newData.val() === 'akbulak'" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$x": { ".validate": false }
+          }
+        },
+        "answers": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+            "hw": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms').child($room).child('state/open/hw').val() === true && root.child('rooms').child($room).child('students').child($uid).exists()",
+              ".validate": "newData.hasChildren(['a', 't'])",
+              "a": {
+                ".validate": "newData.hasChildren(['0', '1', '2', '3', '4'])",
+                "$i": { ".validate": "($i === '0' || $i === '1' || $i === '2' || $i === '3' || $i === '4') && newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" }
+              },
+              "t": { ".validate": "newData.isNumber()" },
+              "$x": { ".validate": false }
+            },
+            "t3": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('state/open/t3').val() === true && root.child('rooms').child($room).child('students').child($uid).exists()",
+              ".validate": "newData.hasChildren(['text', 't'])",
+              "text": { ".validate": "newData.isString() && newData.val().length <= 1200" },
+              "sym": { ".validate": "newData.isString() && newData.val().length <= 40000" },
+              "t": { ".validate": "newData.isNumber()" },
+              "$x": { ".validate": false }
+            },
+            "final": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('state/open/final').val() === true && root.child('rooms').child($room).child('students').child($uid).exists()",
+              ".validate": "newData.hasChildren(['s', 'note', 't'])",
+              "s": {
+                ".validate": "newData.hasChildren(['hw', 't1', 't2', 't3'])",
+                "hw": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+                "t1": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+                "t2": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+                "t3": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+                "$x": { ".validate": false }
+              },
+              "note": { ".validate": "newData.isString() && newData.val().length <= 240" },
+              "t": { ".validate": "newData.isNumber()" },
+              "$x": { ".validate": false }
+            },
+            "$x": { ".validate": false }
+          }
+        },
+        "grades": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid"
+          }
+        },
+        "$x": { ".validate": false }
+      }
+    }
+  }
+}
