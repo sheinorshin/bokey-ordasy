@@ -3806,8 +3806,12 @@ var Live = (function () {
           if (first || had) { forget(); toast(had ? 'Бөлме жабылды.' : 'Сақталған бөлме (' + code + ') табылмады. Жаңа бөлме ашыңыз.'); }
           return;
         }
+        var wasFirst = first;
         first = false; st.tree = tree; st.status = 'live';
         grade(); emit();
+        /* the room is live only once its first data arrives (over a real network that takes a while):
+           only then can the current slide open the test, task 3 or the final rating */
+        if (wasFirst && deck.lesson) onSlide(slides[deck.cur].id);
       }, function (s, e) {
         st.status = s;
         st.err = s === 'denied' ? 'Бұл бөлмені басқа браузер немесе құрылғы ашқан. Осы компьютерде жаңа бөлме ашыңыз.' : e ? Fire.errText(e) : '';
@@ -3836,7 +3840,6 @@ var Live = (function () {
       st.rank[code] = 0; store.set('live-rank', st.rank);
       connect();
       toast(demo ? 'Демо бөлме ашылды: 14 оқушы біртіндеп қосылады.' : 'Бөлме ашылды: ' + code);
-      setTimeout(function () { if (deck.lesson) onSlide(slides[deck.cur].id); }, 600);
     }).catch(function (e) { st.status = 'error'; st.err = Fire.errText(e); emit(); toast(st.err); });
   }
   function endRoom() {
