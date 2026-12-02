@@ -1171,6 +1171,55 @@ html:not(.is-lesson) .ttoast{bottom:24px}
 .cinopen i:last-child{bottom:0; transform-origin:bottom}
 @keyframes cinFade{to{opacity:0}}
 @keyframes barAway{to{transform:scaleY(0)}}
+/* the opening shot: from black into a night sky, the camera tilts down into the dawn; the bars leave last */
+.has-cine.cin-shot .cinopen{display:block}
+.cin-shot .cinopen::before{animation:cinFade 1.1s .25s both}
+.cin-shot .cinopen i{animation:none}
+.cin-shot .cinopen{z-index:69}
+.is-opening .slide.cin-hold .cin-b{transition:none}
+.cin-shot.shot-out .cinopen i{animation:barAway .9s cubic-bezier(.7,0,.2,1) both}
+.is-opening .hud{opacity:0; pointer-events:none}
+.is-opening.shot-out .hud{opacity:1}
+.is-opening .hero__map,.is-opening .hero__year{opacity:0; transition:opacity 1.4s var(--ease); will-change:opacity}
+.is-opening.op-map .hero__map,.is-opening.op-map .hero__year{opacity:1}
+/* the closing shot */
+.credits{position:fixed; inset:0; z-index:30; pointer-events:none; display:none; transition:opacity .55s var(--ease)}
+.is-credits .credits,.is-credits-out .credits{display:block}
+.is-credits-out .credits{opacity:0}
+.credits.is-static *{animation-delay:0s!important; animation-duration:.01s!important}
+.credits__sky{position:absolute; left:0; top:0; overflow:visible; transform-origin:0 0; will-change:transform}
+.cr-line{fill:none; stroke:rgba(226,198,134,.62); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; stroke-dashoffset:1; animation:crDraw 1.85s 1.05s linear forwards}
+.cr-dash{stroke:rgba(226,198,134,.7); stroke-width:1.4; stroke-linecap:round; opacity:0; animation:crFade .35s var(--d) forwards}
+.cr-star{opacity:0; animation:crIgnite 1.1s var(--d) cubic-bezier(.2,.8,.3,1) forwards}
+.cr-star .c{fill:#FFFAF0}
+.cr-star.is-pole{animation-name:crPole; animation-duration:1.5s}
+.cr-lab{font:italic 500 16px var(--font-d); fill:rgba(226,198,134,.88); opacity:0; animation:crFade 1s var(--d) forwards}
+.credits__roll{position:absolute; left:54%; right:5%; top:50%; transform:translateY(-54%); text-align:center; color:var(--felt)}
+.credits__roll > *{opacity:0; animation:crRise 1s cubic-bezier(.16,.84,.24,1) forwards}
+.cr-k{font:italic 500 clamp(1rem,1.5vw,1.4rem)/1.3 var(--font-d); color:var(--brass-2); margin:0 0 .7em; animation-delay:1.5s!important}
+.cr-t{font:800 clamp(1.7rem,3.1vw,3.3rem)/1.06 var(--font-d); max-width:19ch; margin:0 auto; text-wrap:balance; text-shadow:0 2px 30px rgba(0,0,0,.45); animation-delay:1.75s!important}
+.cr-t .nw{white-space:nowrap}
+.cr-rule{display:block; width:76px; height:1px; margin:clamp(20px,4vh,40px) auto; background:rgba(217,182,106,.65); transform-origin:center; animation-name:crRule!important; animation-delay:2.3s!important}
+.sig--credits{padding:0; background:none; opacity:1!important; animation:none!important; gap:.15rem}
+.sig--credits > *{opacity:0; animation:crRise 1s cubic-bezier(.16,.84,.24,1) forwards}
+.sig--credits .sig__made{font-size:clamp(13px,1.05vw,17px); animation-delay:2.7s}
+.sig--credits .sig__name{font-size:clamp(3.2rem,5.6vw,5.6rem); line-height:1.15; padding:0 .2em; animation:crWrite 1.4s 3s cubic-bezier(.45,.1,.4,1) forwards}
+.sig--credits .sig__mail{font-size:clamp(13px,1vw,16px); animation-delay:3.8s}
+@keyframes crDraw{to{stroke-dashoffset:0}}
+@keyframes crFade{to{opacity:1}}
+@keyframes crIgnite{0%{opacity:0; transform:scale(.2)} 28%{opacity:1; transform:scale(2.2)} 100%{opacity:1; transform:scale(1)}}
+@keyframes crPole{0%{opacity:0; transform:scale(.2)} 30%{opacity:1; transform:scale(3)} 100%{opacity:1; transform:scale(1.2)}}
+@keyframes crRise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+@keyframes crRule{from{opacity:0; transform:scaleX(0)} to{opacity:1; transform:none}}
+@keyframes crWrite{from{opacity:1; clip-path:inset(-40% 104% -40% -6%)} to{opacity:1; clip-path:inset(-40% -6% -40% -6%)}}
+.has-cine.is-lesson #fin .slide__inner{transition:opacity .8s var(--ease), transform 1.1s var(--ease)}
+.has-cine.is-credits #fin .slide__inner{opacity:0; transform:translateY(-5vh) scale(.96); pointer-events:none}
+.is-credits .hud{opacity:0}
+.is-credits .hud:hover,.is-credits .hud:focus-within{opacity:1}
+.is-proj .cr-line{stroke:rgba(240,212,146,.9); stroke-width:2.2}
+.is-proj .cr-dash{stroke:rgba(240,212,146,.9); stroke-width:2}
+.is-proj .cr-lab{font-weight:700}
+@media (max-aspect-ratio:6/5){.credits__roll{left:7%; right:7%; top:auto; bottom:8%; transform:none}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; transition-delay:0s!important; scroll-behavior:auto!important}
@@ -2067,6 +2116,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
     <div class="keys">
       <span><kbd>→</kbd><kbd>Space</kbd></span><span>Келесі қадам, кейін келесі слайд (пульт те жұмыс істейді)</span>
       <span><kbd>←</kbd></span><span>Артқа қайту</span>
+      <span><kbd>→</kbd></span><span>Соңғы слайдта: қорытынды титрлер (Жетіқарақшы, автор). <kbd>←</kbd> слайдты қайтарады</span>
       <span><kbd>1</kbd>…<kbd>7</kbd></span><span>Кезеңге өту</span>
       <span><kbd>F</kbd></span><span>Толық экран</span>
       <span><kbd>T</kbd></span><span>Сабақ таймерін тоқтату / жалғастыру</span>
@@ -2125,6 +2175,15 @@ html:not(.is-lesson) .ttoast{bottom:24px}
   </div>
 </div>
 <div class="cinopen" aria-hidden="true"><i></i><i></i></div>
+<div class="credits" id="credits" aria-hidden="true">
+  <svg class="credits__sky" id="crSky"></svg>
+  <div class="credits__roll">
+    <p class="cr-k">Қазақстан тарихы, 7-сынып, §23–24</p>
+    <p class="cr-t">Бөкей Ордасы қазақтарының <span class="nw">1836–1838</span> жылдардағы көтерілісі</p>
+    <span class="cr-rule"></span>
+    <div class="sig sig--credits"><span class="sig__made">Crafted by Claude Opus 5.5 (UltraCode)</span><span class="sig__name">sheinorshin</span><span class="sig__mail">sheinorshin@gmail.com</span></div>
+  </div>
+</div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="ttoast" id="ttoast" role="status" aria-live="polite"></div>
 
@@ -2715,6 +2774,8 @@ function navStep(d) {
   if (Cine && Cine.busy()) { if (Cine.age() < 700) return; Cine.skip(); navLock(320); return; }
   var s = slides[deck.cur];
   if (d > 0 ? Steps.next(s) : Steps.prev(s)) { navLock(240); return; }
+  /* the last slide: one more → rolls the closing shot, ← brings the slide back */
+  if (Cine && Cine.on() && s.id === 'fin' && (d > 0) !== Cine.credits()) { Cine.credits(d > 0); navLock(d > 0 ? 900 : 650); return; }
   var i = d > 0 ? (deck.cur < slides.length - 1 ? skipLive(deck.cur + 1, 1) : -1) : (deck.cur > 0 ? skipLive(deck.cur - 1, -1) : -1);
   if (i < 0 || i === deck.cur) return;
   go(i, d);
@@ -3040,16 +3101,22 @@ function label(g, txt, cls, dx, dy, anchor) { return sv('text', { x: dx || 0, y:
   // headline words
   var h = $('#heroTitle');
   h.innerHTML = h.textContent.split(' ').map(function (w, i) { return '<span class="w" style="transition-delay:' + (0.08 + i * 0.07).toFixed(2) + 's">' + w + '</span>'; }).join(' ');
-  var played = false;
-  function play() {
+  var played = false, run = 0;
+  /* the route draws itself from the Khan's horde to Aqbulaq; the opening shot replays it faster */
+  function play(delay, dur) {
     if (played) return; played = true;
+    var my = ++run;
     $('#hero').classList.add('is-in');
-    if (RM) { route.style.strokeDashoffset = 0; hp.forEach(function (g) { g.classList.add('is-on'); }); setYear('1838'); return; }
+    if (RM) { finish(); return; }
     base.hordeFill.animate([{ opacity: 1 }, { opacity: .3 }, { opacity: 1 }], { duration: 1600, iterations: 1 });
-    var delay = 1400, dur = 6200, t0 = null;
+    var t0 = null;
+    if (delay === undefined) delay = 1400;
+    dur = dur || 6200;
     setTimeout(function () {
+      if (my !== run) return;
       setYear('1837');
       requestAnimationFrame(function step(now) {
+        if (my !== run) return;
         if (t0 === null) t0 = now;
         var t = clamp((now - t0) / dur, 0, 1), L = total * (1 - Math.pow(1 - t, 1.6));
         route.style.strokeDashoffset = (total - L).toFixed(1);
@@ -3059,6 +3126,10 @@ function label(g, txt, cls, dx, dy, anchor) { return sv('text', { x: dx || 0, y:
       });
     }, delay);
   }
+  function finish() { run++; played = true; route.style.strokeDashoffset = 0; hp.forEach(function (g) { g.classList.add('is-on'); }); setYear('1838'); }
+  /* held: the default play() does nothing until replay() is called */
+  function reset() { run++; played = true; route.style.strokeDashoffset = total; hp.forEach(function (g) { g.classList.remove('is-on'); }); setYear('1836'); }
+  window.__hero = { reset: reset, finish: finish, replay: function (delay, dur) { played = false; play(delay, dur); } };
   window.__playHero = play;
 })();
 
@@ -4506,7 +4577,7 @@ var MOODS = (function () {
 
 /* ------------------------------------------------------- the world (WebGL) */
 var World = (function () {
-  var GLSL = "precision highp float;\nuniform vec2 uRes;\nuniform float uT;\nuniform vec3 uCam;      // x: travel, y: crane, z: zoom\nuniform vec2 uMouse;    // scene space\nuniform float uMouseA;\nuniform float uNight;   // 0 day .. 1 night\nuniform vec3 uZen;\nuniform vec3 uHor;\nuniform vec3 uSunC;\nuniform vec2 uSun;\nuniform float uSunA;\nuniform vec3 uL0;\nuniform vec3 uL1;\nuniform vec3 uL2;\nuniform vec3 uL3;\nuniform vec3 uFog;\nuniform vec3 uDustC;\nuniform float uDust;\nuniform float uWind;\nuniform float uEmber;\nuniform float uStars;\nuniform float uCloud;\nuniform float uRim;\nuniform vec2 uDip[8];\nuniform float uGust;\nuniform float uVig;\nuniform float uGrain;\nuniform float uHz;\nuniform float uRays;\nuniform float uFogB;\nuniform float uHeat;\nuniform float uStorm;\nuniform float uFlash;\nuniform float uGrade;  // projector grade: more saturation and contrast\n\nfloat hash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * .1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat noise(vec2 p) {\n  vec2 i = floor(p), f = fract(p);\n  vec2 u = f * f * (3. - 2. * f);\n  return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y);\n}\nfloat fbm(vec2 p) {\n  float v = 0., a = .5;\n  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(3.1, 1.7); a *= .5; }\n  return v;\n}\n/* dune ridge for depth layer k (0 far .. 3 near) */\nfloat ridge(float x, float k) {\n  float f = 1.05 + k * .75;\n  return .56 * sin(x * f + k * 1.9) + .27 * sin(x * f * 2.37 + k * 4.3 + 1.) + .17 * (noise(vec2(x * f * 1.9, k * 5.3)) * 2. - 1.);\n}\nfloat speed(float k) { return .12 + k * .34; }\nfloat layerY(float px, float k) {\n  float x = px * (1. - k * .1) + uCam.x * speed(k);\n  return uHz - .035 - k * .078 + (.02 + k * .028) * ridge(x, k);\n}\n/* feather grass: a wind-combed fringe on the nearest ridge */\nfloat fringe(float px) {\n  float x = px * .7 + uCam.x * speed(3.);\n  float sw = sin(uT * .8 + x * 2.6) * .45 * (.35 + uWind) + uGust * sin(uT * 4. + x * 7.) * .4;\n  float n = noise(vec2(x * 26. + sw, 1.3)) * .62 + noise(vec2(x * 63. + sw * 2.1, 7.1)) * .38;\n  return .024 * pow(n, 2.4) * (.45 + .55 * noise(vec2(x * 5. - uT * .05, 3.)));\n}\n\nvoid main() {\n  vec2 fc = gl_FragCoord.xy;\n  vec2 uv = fc / uRes;\n  vec2 p = (fc - .5 * uRes) / uRes.y;\n  vec2 q = (p - vec2(0., uHz)) / uCam.z + vec2(0., uHz - uCam.y);\n  float t = uT;\n  if (uHeat > .01) q.x += sin(q.y * 150. + t * 4.2) * .0019 * uHeat * exp(-pow((q.y - uHz + .03) * 13., 2.));\n\n  /* sky */\n  float sy = clamp((q.y - uHz + .06) / .62, 0., 1.);\n  vec3 col = mix(uHor, uZen, pow(sy, .75));\n  vec2 sd = q - uSun;\n  float sl = length(sd);\n  col += uSunC * uSunA * (.55 * exp(-sl * sl * 24.) + .22 * exp(-sl * 4.2));\n  float disc = smoothstep(.034, .027, sl) * uNight;\n  col = mix(col, uSunC * (1.02 - .08 * noise(sd * 70. + 3.)), disc * .92);\n\n  float skyM = smoothstep(uHz - .03, uHz + .1, q.y);\n  if (uStars > .01 && skyM > 0.) {\n    /* (the star field and \u0416\u0435\u0442\u0456\u049b\u0430\u0440\u0430\u049b\u0448\u044b are drawn sharp in the full-resolution pass) */\n    /* a shooting star every ~11 s */\n    float ph = fract(t / 11.), sid = floor(t / 11.);\n    if (ph < .085) {\n      vec2 a0 = vec2(hash(vec2(sid, 1.)) * 1.3 - .45, uHz + .2 + hash(vec2(sid, 2.)) * .2);\n      vec2 dir = normalize(vec2(-.82, -.34));\n      vec2 hd = a0 + dir * ph * 6.5;\n      vec2 pa = q - hd;\n      float tl = clamp(dot(pa, -dir), 0., .17);\n      float dd = length(pa + dir * tl);\n      col += vec3(1., .93, .8) * smoothstep(.0045, 0., dd) * (1. - tl / .17) * (1. - ph / .085) * uStars * skyM * 1.5;\n    }\n  }\n\n  /* clouds: soft streaks by day, dark wisps by night */\n  /* (skipped below the horizon, where no cloud can show) */\n  float cm = 0.;\n  if (q.y > uHz - .05 && uCloud > .01) {\n    float cl = fbm(vec2(q.x * 1.15 + t * .007 + uCam.x * .05, q.y * 3.3 - t * .002));\n    cm = smoothstep(mix(.5, .34, uStorm), mix(.86, .72, uStorm), cl) * smoothstep(uHz - .02, uHz + .32, q.y) * uCloud;\n    vec3 cloudC = mix(min(uHor * 1.035 + .015, vec3(1.)), uZen * .55 + uFog * .3, uNight);\n    if (uStorm > .01) cloudC = mix(cloudC, vec3(.5, .55, .56) - .1 * fbm(q * 7. + t * .02), uStorm * .85);\n    col = mix(col, cloudC, cm * mix(mix(.5, .6, uNight), .92, uStorm));\n  }\n  if (uFlash > .005) col += vec3(.85, .9, 1.) * uFlash * (.18 + .7 * cm) * smoothstep(uHz - .05, uHz + .3, q.y);\n\n  /* dunes, nearest layer first */\n  float hit = -1., hy = 0.;\n  float fr = 0.;\n  for (int i = 3; i >= 0; i--) {\n    float k = float(i);\n    float y = layerY(q.x, k);\n    if (i == 3) { fr = fringe(q.x); if (q.y < y + fr) { hit = k; hy = y; break; } }\n    else if (q.y < y) { hit = k; hy = y; break; }\n  }\n  if (hit >= 0.) {\n    float k = hit;\n    vec3 lc = k > 2.5 ? uL3 : k > 1.5 ? uL2 : k > .5 ? uL1 : uL0;\n    float e = .004;\n    float dy = (layerY(q.x + e, k) - layerY(q.x - e, k)) / (2. * e);\n    float side = clamp((uSun.x - q.x) * 2.2, -1., 1.);\n    lc *= 1. + dy * side * mix(.16, .3, uNight);\n    float depth = hy - q.y;\n    lc = mix(lc, lc * mix(.95, .74, uNight), smoothstep(0., .26, depth));\n    lc += uSunC * exp(-depth * 110.) * uRim * (.35 + .65 * (1. - k / 3.));\n    float xs = q.x * (1. - k * .1) + uCam.x * speed(k);\n    float cs = fbm(vec2(xs * .8 - t * .013, k * 2.3 + depth * 1.6));\n    lc *= 1. - smoothstep(.5, .8, cs) * .1 * (1. - uNight);\n    if (k > 1.5) {\n      float g = noise(vec2(xs * 2.3 - t * .32 * (.6 + uWind) - uGust * 2., depth * 9. + t * .07));\n      g = smoothstep(.55, .93, g);\n      lc += mix(vec3(1., .985, .92) * .075, uSunC * .07, uNight) * g * (k - 1.5) * (1. + uWind * .5 + uGust);\n    }\n    if (k > 2.5 && q.y > hy) {\n      /* inside the grass fringe: plumes catch the light toward their tips */\n      float u = clamp((q.y - hy) / max(fr, .001), 0., 1.);\n      lc = mix(lc * mix(1.02, 1.15, uNight), mix(vec3(.96, .95, .88), uSunC * .62, uNight), smoothstep(.3, 1., u) * mix(.38, .42, uNight));\n    }\n    /* soft edge: the ridge line is antialiased against what lies behind it */\n    float edge = hy + (k > 2.5 ? fr : 0.) - q.y;\n    float cov = smoothstep(0., 2.2 / (uRes.y * uCam.z), edge);\n    col = mix(col, mix(lc, uFog, mix(.55, .04, k / 3.)), cov);\n  }\n  /* morning fog lying in the hollows */\n  if (uFogB > .01) {\n    float fb = smoothstep(uHz + .03, uHz - .2, q.y) * (.5 + .5 * noise(vec2(q.x * 2.2 + t * .035 + uCam.x * .35, q.y * 7.)));\n    fb *= .65 + .35 * noise(vec2(q.x * .7 - t * .02, 4.));\n    col = mix(col, uFog * 1.015, clamp(fb * uFogB * .85, 0., .85));\n  }\n  /* light shafts from the sun or moon through the haze */\n  if (uRays * uSunA > .004) {\n    float ang = atan(sd.y, sd.x);\n    float rays = noise(vec2(ang * 9., t * .045)) * noise(vec2(ang * 23. + 4., -t * .06));\n    col += uSunC * pow(rays, 1.4) * exp(-sl * 2.4) * uSunA * uRays * (hit < 0. ? 1. : .4);\n  }\n\n  /* dust by day, fireflies and embers by night: five depth layers with focus blur */\n  vec2 mvp = q - uMouse;\n  float mrep = exp(-dot(mvp, mvp) * 28.) * uMouseA;\n  vec2 qd = q + normalize(mvp + vec2(1e-4)) * mrep * .045;\n  for (int j = 0; j < 5; j++) {\n    float fj = float(j), dp = fj / 4.;\n    float sc = mix(2.3, 10., dp);\n    vec2 dr = vec2(t * .015 * (.55 + uWind) * (1.25 - dp) + uCam.x * mix(.95, .2, dp), uCam.y * .4 - uEmber * t * mix(.06, .025, dp));\n    vec2 gq = (qd + dr) * sc + vec2(fj * 17.3, fj * 5.1);\n    vec2 id = floor(gq), f = fract(gq) - .5;\n    float h = hash(id + fj * 31.7);\n    if (h < 1. - uDust * .34) continue;\n    vec2 o = (vec2(hash(id + 1.7), hash(id + 4.9)) - .5) * .5 + vec2(sin(t * .35 + h * 21.), cos(t * .29 + h * 13.)) * .1;\n    float d = length(f - o);\n    float rr = mix(.13, .035, dp);\n    float a = smoothstep(rr, rr * mix(.12, .65, dp), d);\n    float tw = .55 + .45 * sin(t * (1.2 + h * 2.5) + h * 40.);\n    tw *= mix(1., .65 + .35 * sin(t * 9. + h * 50.), uEmber);\n    col += uDustC * a * tw * mix(mix(.22, .4, uNight), .85, dp);\n  }\n  col += uDustC * exp(-dot(mvp, mvp) * 13.) * .08 * uNight * uMouseA;\n\n  if (uGrade > .01) {\n    float lum = dot(col, vec3(.299, .587, .114));\n    col = mix(vec3(lum), col, 1. + .4 * uGrade);\n    col = clamp((col - .45) * (1. + .2 * uGrade) + .45, 0., 1.);\n  }\n  vec2 vv = uv - .5;\n  col *= 1. - dot(vv, vv) * uVig;\n  col += (hash(fc + fract(t * 7.) * 91.7) - .5) * uGrain;\n  gl_FragColor = vec4(col, 1.);\n}\n", COMPOSE = "precision highp float;\n/* second pass, at full resolution: the scene comes from a low-resolution texture, but the dune\n   silhouettes and the stars are rebuilt here, so the horizon stays crisp at a fraction of the cost */\nuniform sampler2D uTex;\nuniform vec2 uRes;      // full resolution (this pass)\nuniform vec2 uLo;       // resolution of the scene texture\nuniform float uT;\nuniform vec3 uCam;\nuniform float uHz;\nuniform float uHeat;\nuniform float uStars;\nuniform vec2 uDip[8];\nuniform vec3 uSunC;\nuniform float uRim;\nuniform sampler2D uCol; // per screen column: the four ridge tops and the grass fringe, computed on the CPU\n\nfloat hash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * .1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat noise(vec2 p) {\n  vec2 i = floor(p), f = fract(p);\n  vec2 u = f * f * (3. - 2. * f);\n  return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y);\n}\n/* 16-bit value packed in two bytes, range -1..1 */\nfloat dec(vec2 b) { return (b.x * 255. * 256. + b.y * 255.) / 65535. * 2. - 1.; }\n/* scene point -> texture coordinate */\nvec2 toUv(vec2 q) {\n  vec2 p = (q - vec2(0., uHz - uCam.y)) * uCam.z + vec2(0., uHz);\n  return vec2(p.x * uRes.y / uRes.x + .5, p.y + .5);\n}\nvec3 stars(vec2 q) {\n  if (uStars < .01) return vec3(0.);\n  float skyM = smoothstep(uHz - .03, uHz + .1, q.y);\n  if (skyM <= 0.) return vec3(0.);\n  vec3 c = vec3(0.);\n  vec2 sp = (q + vec2(uCam.x * .015, 0.)) * 72.;\n  vec2 id = floor(sp), f = fract(sp) - .5;\n  float h = hash(id);\n  if (h > .958) {\n    vec2 o = (vec2(hash(id + 3.7), hash(id + 9.1)) - .5) * .55;\n    float d = length(f - o);\n    float tw = .5 + .5 * sin(uT * (1.1 + h * 3.) + h * 60.);\n    c += vec3(1., .96, .86) * smoothstep(.13, .02, d) * tw * (h - .958) * 24.;\n  }\n  /* \u0416\u0435\u0442\u0456\u049b\u0430\u0440\u0430\u049b\u0448\u044b turning around \u0422\u0435\u043c\u0456\u0440\u049b\u0430\u0437\u044b\u049b */\n  for (int i = 0; i < 8; i++) {\n    vec2 dv = q - uDip[i];\n    float d2 = dot(dv, dv);\n    if (d2 < .0016) {\n      float b = i == 7 ? 1.3 : 1.;\n      c += vec3(1., .95, .82) * (exp(-d2 * 90000.) * 1.25 + exp(-d2 * 5000.) * .11) * b;\n    }\n  }\n  return c * uStars * skyM;\n}\n\nvoid main() {\n  vec2 fc = gl_FragCoord.xy;\n  vec2 uv = fc / uRes;\n  vec2 p = (fc - .5 * uRes) / uRes.y;\n  vec2 q = (p - vec2(0., uHz)) / uCam.z + vec2(0., uHz - uCam.y);\n  if (uHeat > .01) q.x += sin(q.y * 150. + uT * 4.2) * .0019 * uHeat * exp(-pow((q.y - uHz + .03) * 13., 2.));\n  float top = uHz + .012, bot = uHz - .035 - 3. * .078 - (.02 + 3. * .028) - .02;\n  if (q.y > top) { gl_FragColor = vec4(texture2D(uTex, uv).rgb + stars(q), 1.); return; }\n  if (q.y < bot) { gl_FragColor = vec4(texture2D(uTex, uv).rgb, 1.); return; }\n\n  /* which band of the steppe this pixel belongs to: ridge tops come per column from uCol (cheap) */\n  float cu = (q.x * uCam.z * uRes.y + .5 * uRes.x) / uRes.x;\n  vec4 r0 = texture2D(uCol, vec2(cu, 1. / 6.)), r1 = texture2D(uCol, vec2(cu, .5)), r2 = texture2D(uCol, vec2(cu, 5. / 6.));\n  float t0 = dec(r0.xy), t1 = dec(r0.zw), t2 = dec(r1.xy), t3 = dec(r1.zw), t3f = dec(r2.xy);\n  float hit = 4., yUp = 9., yLow = -9.;\n  if (q.y < t3f) { hit = 3.; yUp = t3f; }\n  else if (q.y < t2) { hit = 2.; yUp = t2; yLow = t3f; }\n  else if (q.y < t1) { hit = 1.; yUp = t1; yLow = max(t3f, t2); }\n  else if (q.y < t0) { hit = 0.; yUp = t0; yLow = max(max(t3f, t2), t1); }\n  else { yLow = max(max(t3f, t2), max(t1, t0)); }\n\n  float lp = 1. / (uLo.y * uCam.z), fp = 1. / (uRes.y * uCam.z), band = 3.4 * lp;\n  /* read this band's colour away from its soft low-resolution edges */\n  float sy = q.y;\n  if (yUp - yLow < 2. * band) sy = .5 * (yUp + yLow);\n  else { sy = min(sy, yUp - band); sy = max(sy, yLow + band); }\n  vec3 own = texture2D(uTex, toUv(vec2(q.x, sy))).rgb;\n  /* the rim light hugs the very edge: put back what the shifted read missed */\n  if (hit < 2.5 || (hit < 3.5 && q.y < t3)) {\n    float k = hit, yRim = hit > 2.5 ? t3 : yUp, dUp0 = max(yRim - q.y, 0.), dS = max(yRim - sy, 0.);\n    float rimK = uRim * (.35 + .65 * (1. - k / 3.)) * (1. - mix(.55, .04, k / 3.));\n    own += uSunC * rimK * (exp(-dUp0 * 110.) - exp(-dS * 110.));\n  }\n  /* one-pixel antialiasing against the neighbouring band */\n  float dUp = yUp - q.y, dDown = q.y - yLow;\n  vec3 col = own;\n  if (min(dUp, dDown) < 1.5 * fp) {\n    float ny, cov;\n    if (dUp < dDown) { ny = yUp + band; cov = clamp(dUp / fp + .5, 0., 1.); }\n    else { ny = yLow - band; cov = clamp(dDown / fp + .5, 0., 1.); }\n    vec3 nb = texture2D(uTex, toUv(vec2(q.x, ny))).rgb;\n    col = mix(nb, own, cov);\n  }\n  if (hit > 3.5) col += stars(q);\n  gl_FragColor = vec4(col, 1.);\n}\n";
+  var GLSL = "precision highp float;\nuniform vec2 uRes;\nuniform float uT;\nuniform vec3 uCam;      // x: travel, y: crane, z: zoom\nuniform vec2 uMouse;    // scene space\nuniform float uMouseA;\nuniform float uNight;   // 0 day .. 1 night\nuniform vec3 uZen;\nuniform vec3 uHor;\nuniform vec3 uSunC;\nuniform vec2 uSun;\nuniform float uSunA;\nuniform vec3 uL0;\nuniform vec3 uL1;\nuniform vec3 uL2;\nuniform vec3 uL3;\nuniform vec3 uFog;\nuniform vec3 uDustC;\nuniform float uDust;\nuniform float uWind;\nuniform float uEmber;\nuniform float uStars;\nuniform float uCloud;\nuniform float uRim;\nuniform vec2 uDip[8];\nuniform float uGust;\nuniform float uVig;\nuniform float uGrain;\nuniform float uHz;\nuniform float uRays;\nuniform float uFogB;\nuniform float uHeat;\nuniform float uStorm;\nuniform float uFlash;\nuniform float uGrade;  // projector grade: more saturation and contrast\n\nfloat hash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * .1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat noise(vec2 p) {\n  vec2 i = floor(p), f = fract(p);\n  vec2 u = f * f * (3. - 2. * f);\n  return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y);\n}\nfloat fbm(vec2 p) {\n  float v = 0., a = .5;\n  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(3.1, 1.7); a *= .5; }\n  return v;\n}\n/* dune ridge for depth layer k (0 far .. 3 near) */\nfloat ridge(float x, float k) {\n  float f = 1.05 + k * .75;\n  return .56 * sin(x * f + k * 1.9) + .27 * sin(x * f * 2.37 + k * 4.3 + 1.) + .17 * (noise(vec2(x * f * 1.9, k * 5.3)) * 2. - 1.);\n}\nfloat speed(float k) { return .12 + k * .34; }\nfloat layerY(float px, float k) {\n  float x = px * (1. - k * .1) + uCam.x * speed(k);\n  return uHz - .035 - k * .078 + (.02 + k * .028) * ridge(x, k);\n}\n/* feather grass: a wind-combed fringe on the nearest ridge */\nfloat fringe(float px) {\n  float x = px * .7 + uCam.x * speed(3.);\n  float sw = sin(uT * .8 + x * 2.6) * .45 * (.35 + uWind) + uGust * sin(uT * 4. + x * 7.) * .4;\n  float n = noise(vec2(x * 26. + sw, 1.3)) * .62 + noise(vec2(x * 63. + sw * 2.1, 7.1)) * .38;\n  return .024 * pow(n, 2.4) * (.45 + .55 * noise(vec2(x * 5. - uT * .05, 3.)));\n}\n\nvoid main() {\n  vec2 fc = gl_FragCoord.xy;\n  vec2 uv = fc / uRes;\n  vec2 p = (fc - .5 * uRes) / uRes.y;\n  vec2 q = (p - vec2(0., uHz)) / uCam.z + vec2(0., uHz - uCam.y);\n  float t = uT;\n  if (uHeat > .01) q.x += sin(q.y * 150. + t * 4.2) * .0019 * uHeat * exp(-pow((q.y - uHz + .03) * 13., 2.));\n\n  /* sky */\n  float sy = clamp((q.y - uHz + .06) / .62, 0., 1.);\n  vec3 col = mix(uHor, uZen, pow(sy, .75));\n  vec2 sd = q - uSun;\n  float sl = length(sd);\n  col += uSunC * uSunA * (.55 * exp(-sl * sl * 24.) + .22 * exp(-sl * 4.2));\n  float disc = smoothstep(.034, .027, sl) * uNight * clamp(uSunA * 5., 0., 1.);\n  col = mix(col, uSunC * (1.02 - .08 * noise(sd * 70. + 3.)), disc * .92);\n\n  float skyM = smoothstep(uHz - .03, uHz + .1, q.y);\n  if (uStars > .01 && skyM > 0.) {\n    /* (the star field and \u0416\u0435\u0442\u0456\u049b\u0430\u0440\u0430\u049b\u0448\u044b are drawn sharp in the full-resolution pass) */\n    /* a shooting star every ~11 s */\n    float ph = fract(t / 11.), sid = floor(t / 11.);\n    if (ph < .085) {\n      vec2 a0 = vec2(hash(vec2(sid, 1.)) * 1.3 - .45, uHz + .2 + hash(vec2(sid, 2.)) * .2);\n      vec2 dir = normalize(vec2(-.82, -.34));\n      vec2 hd = a0 + dir * ph * 6.5;\n      vec2 pa = q - hd;\n      float tl = clamp(dot(pa, -dir), 0., .17);\n      float dd = length(pa + dir * tl);\n      col += vec3(1., .93, .8) * smoothstep(.0045, 0., dd) * (1. - tl / .17) * (1. - ph / .085) * uStars * skyM * 1.5;\n    }\n  }\n\n  /* clouds: soft streaks by day, dark wisps by night */\n  /* (skipped below the horizon, where no cloud can show) */\n  float cm = 0.;\n  if (q.y > uHz - .05 && uCloud > .01) {\n    float cl = fbm(vec2(q.x * 1.15 + t * .007 + uCam.x * .05, q.y * 3.3 - t * .002));\n    cm = smoothstep(mix(.5, .34, uStorm), mix(.86, .72, uStorm), cl) * smoothstep(uHz - .02, uHz + .32, q.y) * uCloud;\n    vec3 cloudC = mix(min(uHor * 1.035 + .015, vec3(1.)), uZen * .55 + uFog * .3, uNight);\n    if (uStorm > .01) cloudC = mix(cloudC, vec3(.5, .55, .56) - .1 * fbm(q * 7. + t * .02), uStorm * .85);\n    col = mix(col, cloudC, cm * mix(mix(.5, .6, uNight), .92, uStorm));\n  }\n  if (uFlash > .005) col += vec3(.85, .9, 1.) * uFlash * (.18 + .7 * cm) * smoothstep(uHz - .05, uHz + .3, q.y);\n\n  /* dunes, nearest layer first */\n  float hit = -1., hy = 0.;\n  float fr = 0.;\n  for (int i = 3; i >= 0; i--) {\n    float k = float(i);\n    float y = layerY(q.x, k);\n    if (i == 3) { fr = fringe(q.x); if (q.y < y + fr) { hit = k; hy = y; break; } }\n    else if (q.y < y) { hit = k; hy = y; break; }\n  }\n  if (hit >= 0.) {\n    float k = hit;\n    vec3 lc = k > 2.5 ? uL3 : k > 1.5 ? uL2 : k > .5 ? uL1 : uL0;\n    float e = .004;\n    float dy = (layerY(q.x + e, k) - layerY(q.x - e, k)) / (2. * e);\n    float side = clamp((uSun.x - q.x) * 2.2, -1., 1.);\n    lc *= 1. + dy * side * mix(.16, .3, uNight);\n    float depth = hy - q.y;\n    lc = mix(lc, lc * mix(.95, .74, uNight), smoothstep(0., .26, depth));\n    lc += uSunC * exp(-depth * 110.) * uRim * (.35 + .65 * (1. - k / 3.));\n    float xs = q.x * (1. - k * .1) + uCam.x * speed(k);\n    float cs = fbm(vec2(xs * .8 - t * .013, k * 2.3 + depth * 1.6));\n    lc *= 1. - smoothstep(.5, .8, cs) * .1 * (1. - uNight);\n    if (k > 1.5) {\n      float g = noise(vec2(xs * 2.3 - t * .32 * (.6 + uWind) - uGust * 2., depth * 9. + t * .07));\n      g = smoothstep(.55, .93, g);\n      lc += mix(vec3(1., .985, .92) * .075, uSunC * .07, uNight) * g * (k - 1.5) * (1. + uWind * .5 + uGust);\n    }\n    if (k > 2.5 && q.y > hy) {\n      /* inside the grass fringe: plumes catch the light toward their tips */\n      float u = clamp((q.y - hy) / max(fr, .001), 0., 1.);\n      lc = mix(lc * mix(1.02, 1.15, uNight), mix(vec3(.96, .95, .88), uSunC * .62, uNight), smoothstep(.3, 1., u) * mix(.38, .42, uNight));\n    }\n    /* soft edge: the ridge line is antialiased against what lies behind it */\n    float edge = hy + (k > 2.5 ? fr : 0.) - q.y;\n    float cov = smoothstep(0., 2.2 / (uRes.y * uCam.z), edge);\n    col = mix(col, mix(lc, uFog, mix(.55, .04, k / 3.)), cov);\n  }\n  /* morning fog lying in the hollows */\n  if (uFogB > .01) {\n    float fb = smoothstep(uHz + .03, uHz - .2, q.y) * (.5 + .5 * noise(vec2(q.x * 2.2 + t * .035 + uCam.x * .35, q.y * 7.)));\n    fb *= .65 + .35 * noise(vec2(q.x * .7 - t * .02, 4.));\n    col = mix(col, uFog * 1.015, clamp(fb * uFogB * .85, 0., .85));\n  }\n  /* light shafts from the sun or moon through the haze */\n  if (uRays * uSunA > .004) {\n    float ang = atan(sd.y, sd.x);\n    float rays = noise(vec2(ang * 9., t * .045)) * noise(vec2(ang * 23. + 4., -t * .06));\n    col += uSunC * pow(rays, 1.4) * exp(-sl * 2.4) * uSunA * uRays * (hit < 0. ? 1. : .4);\n  }\n\n  /* dust by day, fireflies and embers by night: five depth layers with focus blur */\n  vec2 mvp = q - uMouse;\n  float mrep = exp(-dot(mvp, mvp) * 28.) * uMouseA;\n  vec2 qd = q + normalize(mvp + vec2(1e-4)) * mrep * .045;\n  for (int j = 0; j < 5; j++) {\n    float fj = float(j), dp = fj / 4.;\n    float sc = mix(2.3, 10., dp);\n    vec2 dr = vec2(t * .015 * (.55 + uWind) * (1.25 - dp) + uCam.x * mix(.95, .2, dp), uCam.y * .4 - uEmber * t * mix(.06, .025, dp));\n    vec2 gq = (qd + dr) * sc + vec2(fj * 17.3, fj * 5.1);\n    vec2 id = floor(gq), f = fract(gq) - .5;\n    float h = hash(id + fj * 31.7);\n    if (h < 1. - uDust * .34) continue;\n    vec2 o = (vec2(hash(id + 1.7), hash(id + 4.9)) - .5) * .5 + vec2(sin(t * .35 + h * 21.), cos(t * .29 + h * 13.)) * .1;\n    float d = length(f - o);\n    float rr = mix(.13, .035, dp);\n    float a = smoothstep(rr, rr * mix(.12, .65, dp), d);\n    float tw = .55 + .45 * sin(t * (1.2 + h * 2.5) + h * 40.);\n    tw *= mix(1., .65 + .35 * sin(t * 9. + h * 50.), uEmber);\n    col += uDustC * a * tw * mix(mix(.22, .4, uNight), .85, dp);\n  }\n  col += uDustC * exp(-dot(mvp, mvp) * 13.) * .08 * uNight * uMouseA;\n\n  if (uGrade > .01) {\n    float lum = dot(col, vec3(.299, .587, .114));\n    col = mix(vec3(lum), col, 1. + .4 * uGrade);\n    col = clamp((col - .45) * (1. + .2 * uGrade) + .45, 0., 1.);\n  }\n  vec2 vv = uv - .5;\n  col *= 1. - dot(vv, vv) * uVig;\n  col += (hash(fc + fract(t * 7.) * 91.7) - .5) * uGrain;\n  gl_FragColor = vec4(col, 1.);\n}\n", COMPOSE = "precision highp float;\n/* second pass, at full resolution: the scene comes from a low-resolution texture, but the dune\n   silhouettes and the stars are rebuilt here, so the horizon stays crisp at a fraction of the cost */\nuniform sampler2D uTex;\nuniform vec2 uRes;      // full resolution (this pass)\nuniform vec2 uLo;       // resolution of the scene texture\nuniform float uT;\nuniform vec3 uCam;\nuniform float uHz;\nuniform float uHeat;\nuniform float uStars;\nuniform vec2 uDip[8];\nuniform float uDipA;   // the drawn \u0416\u0435\u0442\u0456\u049b\u0430\u0440\u0430\u049b\u0448\u044b fades out while the closing shot draws its own\nuniform vec3 uSunC;\nuniform float uRim;\nuniform sampler2D uCol; // per screen column: the four ridge tops and the grass fringe, computed on the CPU\n\nfloat hash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * .1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat noise(vec2 p) {\n  vec2 i = floor(p), f = fract(p);\n  vec2 u = f * f * (3. - 2. * f);\n  return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y);\n}\n/* 16-bit value packed in two bytes, range -1..1 */\nfloat dec(vec2 b) { return (b.x * 255. * 256. + b.y * 255.) / 65535. * 2. - 1.; }\n/* scene point -> texture coordinate */\nvec2 toUv(vec2 q) {\n  vec2 p = (q - vec2(0., uHz - uCam.y)) * uCam.z + vec2(0., uHz);\n  return vec2(p.x * uRes.y / uRes.x + .5, p.y + .5);\n}\nvec3 stars(vec2 q) {\n  if (uStars < .01) return vec3(0.);\n  float skyM = smoothstep(uHz - .03, uHz + .1, q.y);\n  if (skyM <= 0.) return vec3(0.);\n  vec3 c = vec3(0.);\n  vec2 sp = (q + vec2(uCam.x * .015, 0.)) * 72.;\n  vec2 id = floor(sp), f = fract(sp) - .5;\n  float h = hash(id);\n  if (h > .958) {\n    vec2 o = (vec2(hash(id + 3.7), hash(id + 9.1)) - .5) * .55;\n    float d = length(f - o);\n    float tw = .5 + .5 * sin(uT * (1.1 + h * 3.) + h * 60.);\n    c += vec3(1., .96, .86) * smoothstep(.13, .02, d) * tw * (h - .958) * 24.;\n  }\n  /* \u0416\u0435\u0442\u0456\u049b\u0430\u0440\u0430\u049b\u0448\u044b turning around \u0422\u0435\u043c\u0456\u0440\u049b\u0430\u0437\u044b\u049b */\n  if (uDipA > .01) for (int i = 0; i < 8; i++) {\n    vec2 dv = q - uDip[i];\n    float d2 = dot(dv, dv);\n    if (d2 < .0016) {\n      float b = i == 7 ? 1.3 : 1.;\n      c += vec3(1., .95, .82) * (exp(-d2 * 90000.) * 1.25 + exp(-d2 * 5000.) * .11) * b * uDipA;\n    }\n  }\n  return c * uStars * skyM;\n}\n\nvoid main() {\n  vec2 fc = gl_FragCoord.xy;\n  vec2 uv = fc / uRes;\n  vec2 p = (fc - .5 * uRes) / uRes.y;\n  vec2 q = (p - vec2(0., uHz)) / uCam.z + vec2(0., uHz - uCam.y);\n  if (uHeat > .01) q.x += sin(q.y * 150. + uT * 4.2) * .0019 * uHeat * exp(-pow((q.y - uHz + .03) * 13., 2.));\n  float top = uHz + .012, bot = uHz - .035 - 3. * .078 - (.02 + 3. * .028) - .02;\n  if (q.y > top) { gl_FragColor = vec4(texture2D(uTex, uv).rgb + stars(q), 1.); return; }\n  if (q.y < bot) { gl_FragColor = vec4(texture2D(uTex, uv).rgb, 1.); return; }\n\n  /* which band of the steppe this pixel belongs to: ridge tops come per column from uCol (cheap) */\n  float cu = (q.x * uCam.z * uRes.y + .5 * uRes.x) / uRes.x;\n  vec4 r0 = texture2D(uCol, vec2(cu, 1. / 6.)), r1 = texture2D(uCol, vec2(cu, .5)), r2 = texture2D(uCol, vec2(cu, 5. / 6.));\n  float t0 = dec(r0.xy), t1 = dec(r0.zw), t2 = dec(r1.xy), t3 = dec(r1.zw), t3f = dec(r2.xy);\n  float hit = 4., yUp = 9., yLow = -9.;\n  if (q.y < t3f) { hit = 3.; yUp = t3f; }\n  else if (q.y < t2) { hit = 2.; yUp = t2; yLow = t3f; }\n  else if (q.y < t1) { hit = 1.; yUp = t1; yLow = max(t3f, t2); }\n  else if (q.y < t0) { hit = 0.; yUp = t0; yLow = max(max(t3f, t2), t1); }\n  else { yLow = max(max(t3f, t2), max(t1, t0)); }\n\n  float lp = 1. / (uLo.y * uCam.z), fp = 1. / (uRes.y * uCam.z), band = 3.4 * lp;\n  /* read this band's colour away from its soft low-resolution edges */\n  float sy = q.y;\n  if (yUp - yLow < 2. * band) sy = .5 * (yUp + yLow);\n  else { sy = min(sy, yUp - band); sy = max(sy, yLow + band); }\n  vec3 own = texture2D(uTex, toUv(vec2(q.x, sy))).rgb;\n  /* the rim light hugs the very edge: put back what the shifted read missed */\n  if (hit < 2.5 || (hit < 3.5 && q.y < t3)) {\n    float k = hit, yRim = hit > 2.5 ? t3 : yUp, dUp0 = max(yRim - q.y, 0.), dS = max(yRim - sy, 0.);\n    float rimK = uRim * (.35 + .65 * (1. - k / 3.)) * (1. - mix(.55, .04, k / 3.));\n    own += uSunC * rimK * (exp(-dUp0 * 110.) - exp(-dS * 110.));\n  }\n  /* one-pixel antialiasing against the neighbouring band */\n  float dUp = yUp - q.y, dDown = q.y - yLow;\n  vec3 col = own;\n  if (min(dUp, dDown) < 1.5 * fp) {\n    float ny, cov;\n    if (dUp < dDown) { ny = yUp + band; cov = clamp(dUp / fp + .5, 0., 1.); }\n    else { ny = yLow - band; cov = clamp(dDown / fp + .5, 0., 1.); }\n    vec3 nb = texture2D(uTex, toUv(vec2(q.x, ny))).rgb;\n    col = mix(nb, own, cov);\n  }\n  if (hit > 3.5) col += stars(q);\n  gl_FragColor = vec4(col, 1.);\n}\n";
   var cv = $('#world'), gl = null, U = {}, ok = false, running = false, raf = 0;
   var scale = .5, hi = 1, frames = [], last = 0, t0 = performance.now(), locked = false, fpsCap = 30, fastUntil = 0, paused = false;
   /* two passes: the scene at low resolution into a texture, then a full-resolution pass that rebuilds the
@@ -4535,11 +4606,14 @@ var World = (function () {
     s.sunX = m.sun[0]; s.sunY = m.sun[1]; s.wind = m.wind || .7; s.dustA = m.dust || .6; s.ember = m.ember || 0;
     s.fogB = m.fogB || 0; s.heat = m.heat || 0; s.storm = m.storm || 0; s.hz = -.06;
     if (m.stars) s.stars = m.stars;
+    if (m.sunA !== undefined) s.sunA = m.sunA;
     var w = m.warm || 0;
     if (w) { s.hor = [s.hor[0] + .02 * w, s.hor[1] - .006 * w, s.hor[2] - .05 * w]; s.sunC = [s.sunC[0], s.sunC[1] - .08 * w, s.sunC[2] - .2 * w]; s.sunA += .25 * w; }
     return s;
   }
   var cur = fromMood(MOODS(null)), tgt = fromMood(MOODS(null));
+  /* scripted moves on top of the flight camera (opening and closing shots): a crane offset and a zoom factor */
+  var shotV = { cy: 0, z: 1 }, shotA = { cy: 0, z: 1 }, shotB = { cy: 0, z: 1 }, shotT0 = 0, shotDur = 0, dipA = 1, dipAT = 1, frameFn = null;
   var grade = 0, stObj = {}, cam = { x: 0, y: 0, z: 1 }, idle = 0, idleT = 0, gust = 0, flash = 0, tau = .9, drift = { x: 0, y: 0, z: 1 }, nudge = 0, used = { x: 0, y: 0, z: 1, t: 0 };
   /* Жетіқарақшы (Big Dipper) turning around Темірқазық (Polaris) with the lesson clock */
   var DIP = [[0, 0], [.018, -.1], [.15, -.118], [.168, -.02], [.27, .018], [.36, .048], [.47, .01]], dipBuf = new Float32Array(16);
@@ -4567,7 +4641,7 @@ var World = (function () {
     var f2 = COMPOSE && sh(gl.FRAGMENT_SHADER, COMPOSE);
     P2 = f2 ? link(f2) : null;
     if (P2) {
-      ['uTex', 'uCol', 'uRes', 'uLo', 'uT', 'uCam', 'uHz', 'uHeat', 'uStars', 'uDip', 'uSunC', 'uRim'].forEach(function (n) { V[n] = gl.getUniformLocation(P2, n); });
+      ['uTex', 'uCol', 'uRes', 'uLo', 'uT', 'uCam', 'uHz', 'uHeat', 'uStars', 'uDip', 'uDipA', 'uSunC', 'uRim'].forEach(function (n) { V[n] = gl.getUniformLocation(P2, n); });
       colTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, colTex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -4628,6 +4702,12 @@ var World = (function () {
     idle += ((idleT ? 1 : 0) - idle) * ease(dt, idleT ? 4 : .8);
     gust *= Math.exp(-dt * 1.1); flash *= Math.exp(-dt * 7);
     nudge *= Math.exp(-dt * .35);
+    if (shotDur) {
+      var u = Math.min(1, (now - shotT0) / shotDur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      shotV.cy = shotA.cy + (shotB.cy - shotA.cy) * e; shotV.z = shotA.z + (shotB.z - shotA.z) * e;
+      if (u >= 1) shotDur = 0;
+    }
+    dipA += (dipAT - dipA) * ease(dt, .3);
     mouse.x += (mouse.tx - mouse.x) * ease(dt, .35); mouse.y += (mouse.ty - mouse.y) * ease(dt, .35);
     if (now - mouse.seen > 2500) mouse.ta = 0;
     mouse.a += (mouse.ta - mouse.a) * ease(dt, .6);
@@ -4638,7 +4718,7 @@ var World = (function () {
   }
   function draw(now) {
     var s = (now - t0) / 1000, aspect = cv.width / cv.height;
-    used.x = cam.x + drift.x + nudge; used.y = cam.y + drift.y; used.z = cam.z * drift.z; used.t = s;
+    used.x = cam.x + drift.x + nudge; used.y = cam.y + drift.y + shotV.cy; used.z = cam.z * drift.z * shotV.z; used.t = s;
     gl.useProgram(P1); bindQuad(P1);
     if (sharp) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, loW, loH); } else gl.viewport(0, 0, cv.width, cv.height);
     gl.uniform2f(U.uRes, sharp ? loW : cv.width, sharp ? loH : cv.height);
@@ -4682,7 +4762,7 @@ var World = (function () {
     gl.uniform2f(V.uRes, cv.width, cv.height); gl.uniform2f(V.uLo, loW, loH);
     gl.uniform1f(V.uT, s); gl.uniform3f(V.uCam, used.x, used.y, used.z); gl.uniform1f(V.uHz, cur.hz);
     gl.uniform1f(V.uHeat, cur.heat);
-    gl.uniform1f(V.uStars, cur.stars); gl.uniform2fv(V.uDip, dipBuf); gl.uniform3fv(V.uSunC, cur.sunC); gl.uniform1f(V.uRim, cur.rim);
+    gl.uniform1f(V.uStars, cur.stars); gl.uniform2fv(V.uDip, dipBuf); gl.uniform1f(V.uDipA, dipA); gl.uniform3fv(V.uSunC, cur.sunC); gl.uniform1f(V.uRim, cur.rim);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function loop(now) {
@@ -4692,6 +4772,7 @@ var World = (function () {
     if (last && now - last < 1000 / cap - 2) return;
     last = now;
     step(dt, now); draw(now);
+    if (frameFn) frameFn(used, cur.hz);
     frames.push(dt * 1000);
     if (frames.length >= 45) {
       var avg = 0; frames.forEach(function (x) { avg += x; }); avg /= frames.length; frames = [];
@@ -4707,7 +4788,16 @@ var World = (function () {
   if (ok) { resize(); var s0 = fromMood(MOODS($('#cover'))); for (var k in s0) { cur[k] = Array.isArray(s0[k]) ? s0[k].slice() : s0[k]; tgt[k] = Array.isArray(s0[k]) ? s0[k].slice() : s0[k]; } }
   return {
     ok: function () { return ok; }, start: start, stop: stop,
-    mood: function (slide, t) { if (!ok) return; var s = fromMood(MOODS(slide)); for (var k in s) tgt[k] = s[k]; tau = t || .9; fastUntil = performance.now() + 3000; },
+    mood: function (slide, t) { if (!ok) return; var s = fromMood(slide && slide.pal ? slide : MOODS(slide)); for (var k in s) tgt[k] = s[k]; tau = t || .9; fastUntil = performance.now() + 3000; },
+    snap: function () { for (var k in tgt) cur[k] = Array.isArray(tgt[k]) ? tgt[k].slice() : tgt[k]; },
+    /* crane offset and zoom factor, eased over dur ms (0 = cut) */
+    shot: function (cy, z, dur) {
+      shotA = { cy: shotV.cy, z: shotV.z }; shotB = { cy: cy, z: z };
+      if (!dur) { shotV.cy = cy; shotV.z = z; shotDur = 0; } else { shotT0 = performance.now(); shotDur = dur; }
+      fastUntil = performance.now() + (dur || 0) + 600;
+    },
+    dipA: function (v, cut) { dipAT = v; if (cut) dipA = v; },
+    onFrame: function (fn) { frameFn = fn || null; },
     setCam: function (x, y, z) { cam.x = x; cam.y = y; cam.z = z; fastUntil = performance.now() + 600; },
     cam: function () { return cam; },
     nudge: function (dx) { nudge += dx; fastUntil = performance.now() + 1500; },
@@ -5184,6 +5274,7 @@ var FX = (function () {
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (sym.getAttribute('viewBox') || '0 0 100 100') + '" width="' + w + '" height="' + h + '" style="color:rgb(' + rgb + ')">' + sym.innerHTML + '</svg>');
     },
     sandstorm: function (dur) { storm = { t: 0, dur: dur || 2.2 }; },
+    clear: function () { bursts = []; },
     flash: function (a) { flashA = Math.max(flashA, a || .8); },
     size: function () { return [W, H]; }
   };
@@ -5428,7 +5519,7 @@ var Cine = (function () {
     on = v && World.ok() && !RM; store.set('cine', on);
     root.classList.toggle('has-cine', on); root.classList.toggle('has-world', on);
     if (on) { World.start(); Life.start(); FX.start(); applyMood(deck.lesson ? slides[deck.cur] : null, .3); if (deck.lesson) Space.sync(Space.pose(deck.cur), 0); else readSync(); }
-    else { World.stop(); Life.stop(); FX.stop(); Space.finish(true); clearTimers(); busy = null; if (chapterEl) chapterEl.className = 'chapter'; slides.forEach(clean); }
+    else { if (shot) shot.end(true); endCredits(true); World.stop(); Life.stop(); FX.stop(); Space.finish(true); clearTimers(); busy = null; if (chapterEl) chapterEl.className = 'chapter'; slides.forEach(clean); }
     $$('[data-act="cine"]').forEach(function (b) { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
   }
   function applyMood(slide, tau) {
@@ -5526,12 +5617,14 @@ var Cine = (function () {
     later(finishChapter, hold + 520);
   }
   function finishChapter() { if (!busy) return; var f = busy; busy = null; chapterEl.className = 'chapter'; $('#chT').style.visibility = ''; f(); }
-  function skip() { clearTimers(); Space.finish(true); if (mv) mv.end(); if (busy) finishChapter(); }
+  function skip() { if (shot) { shot.end(true); return; } clearTimers(); Space.finish(true); if (mv) mv.end(); if (busy) finishChapter(); }
   if (chapterEl) chapterEl.addEventListener('click', function () { if (busy) skip(); });
 
   /* the one call deck.go() makes */
   function swap(from, to, dir, idx) {
     var fi = slides.indexOf(from), ti = idx;
+    if (shot) shot.end(true, true);
+    endCredits(true);
     swapT = performance.now();
     clearTimers();
     if (busy) { var f = busy; busy = null; chapterEl.className = 'chapter'; f(); }
@@ -5580,7 +5673,123 @@ var Cine = (function () {
     });
     setTimeout(function () { box.classList.remove('is-forming'); }, 1500);
   }
+  /* ---- the opening shot (5 s): night sky, the camera tilts down into the dawn while the sun comes up,
+     the map fades in and the route draws itself, the title gathers out of the sand. A key or a click ends it. */
+  var shot = null;
+  var NIGHT0 = { pal: 'night', sun: [-.95, -.34], stars: 1.4, wind: .35, dust: .25, fogB: .2 };
+  function opening(cover) {
+    var h1 = $('.hero__title', cover), ts = [], built = false;
+    function at(ms, fn) { ts.push(setTimeout(fn, ms)); }
+    function rest() { if (built) return; built = true; build(cover); }
+    swapT = performance.now();
+    root.classList.add('cin-shot', 'is-opening');
+    World.mood(NIGHT0, .05); World.snap(); World.shot(-.72, 1.08, 0); World.dipA(1, true);
+    Life.set([]); FX.mood('none');
+    Space.sync(Space.pose(0), 0);
+    arm(cover);
+    if (h1) { h1.classList.remove('cin-b'); h1.style.visibility = 'hidden'; }
+    if (window.__hero) window.__hero.reset();
+    at(300, function () { World.shot(0, 1, 3400); });
+    at(950, function () { applyMood(cover, 1.25); });
+    at(1500, function () { root.classList.add('op-map'); if (window.__hero) window.__hero.replay(250, 2900); });
+    at(2150, function () { Sfx.strum(); if (h1) FX.form($$('.w', h1), function () { h1.style.visibility = ''; }, { dur: 1.5 }); });
+    at(3650, rest);
+    at(4150, function () { root.classList.add('shot-out'); });
+    at(5000, function () { end(false); });
+    /* cut: finish at once; leaving: the slide is about to fly away, so nothing needs building */
+    function end(cut, leaving) {
+      ts.forEach(clearTimeout); shot = null;
+      if (cut) {
+        World.shot(0, 1, 0); FX.clear();
+        if (window.__hero) window.__hero.finish();
+        if (!leaving) { applyMood(cover, .3); rest(); }
+      }
+      if (h1) h1.style.visibility = '';
+      root.classList.remove('cin-shot', 'is-opening', 'op-map', 'shot-out');
+    }
+    shot = { end: end };
+  }
+  /* any key (after a moment) or a click ends the opening */
+  document.addEventListener('pointerdown', function () { if (shot && performance.now() - swapT > 700) shot.end(true); }, true);
+
+  /* ---- the closing shot: one more → on the last slide. The slide lifts away, the camera pulls back over the
+     night steppe, Жетіқарақшы is drawn star by star with the pointer line to Темірқазық, and the credits come up.
+     ← brings the slide back. The constellation is laid out in screen space for where the camera will stop, and
+     a transform keeps it on the sky while the camera moves. */
+  var credits = null, crEl = $('#credits'), crSky = $('#crSky');
+  /* Ursa Major from the star chart (RA and declination flattened): Alkaid, Mizar, Alioth, Megrez, Phecda, Merak, Dubhe;
+     Polaris sits on the line Merak -> Dubhe, pulled closer than in the real sky */
+  var UMA = [[-17.5, -5.7], [-12.08, -.1], [-7.56, .96], [-2.04, 2], [.89, -1.3], [8.05, 1.4], [6.67, 6.75]];
+  var POLE = [UMA[6][0] + (UMA[6][0] - UMA[5][0]) * 2.3, UMA[6][1] + (UMA[6][1] - UMA[5][1]) * 2.3];
+  var CR_MOOD = { pal: 'night', sun: [.72, .43], sunA: 0, stars: 1.45, wind: .45, dust: .9, fx: 'firefly' };
+  var CR_SHOT = { cy: .06, z: .8 };
+  function drawSky() {
+    var W = innerWidth, H = innerHeight, wide = W / H >= 1.2, pts = UMA.concat([POLE]);
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+    var bw = wide ? W * .44 : W * .78, bh = wide ? H * .6 : H * .4, cx = wide ? W * .27 : W * .5, cy = wide ? H * .47 : H * .28;
+    var k = Math.min(bw / (x1 - x0), bh / (y1 - y0)), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    var P = pts.map(function (p) { return [cx + (p[0] - mx) * k, cy - (p[1] - my) * k]; });
+    /* the line visits the handle, the bowl, and closes the bowl back at Megrez */
+    var order = [0, 1, 2, 3, 4, 5, 6, 3], len = [0], tot = 0;
+    for (var i = 1; i < order.length; i++) { var a = P[order[i - 1]], b = P[order[i]]; tot += Math.hypot(b[0] - a[0], b[1] - a[1]); len.push(tot); }
+    var L0 = 1.05, LD = 1.85, at = [];
+    order.forEach(function (n, i) { if (at[n] === undefined) at[n] = L0 + LD * len[i] / tot; });
+    var dub = P[6], pole = P[7], ptr = L0 + LD + .05, svg = '<defs><radialGradient id="crG"><stop offset="0" stop-color="#fff7de" stop-opacity=".95"/><stop offset=".22" stop-color="#f2d99c" stop-opacity=".38"/><stop offset="1" stop-color="#f2d99c" stop-opacity="0"/></radialGradient></defs>';
+    svg += '<path class="cr-line" pathLength="1" d="M' + order.map(function (n) { return P[n][0].toFixed(1) + ' ' + P[n][1].toFixed(1); }).join('L') + '"/>';
+    /* the pointer: a dashed line from Dubhe out to Темірқазық, dash by dash */
+    var pl = Math.hypot(pole[0] - dub[0], pole[1] - dub[1]), nd = Math.max(4, Math.floor((pl - 40) / 15)), ux = (pole[0] - dub[0]) / pl, uy = (pole[1] - dub[1]) / pl;
+    for (var j = 0; j < nd; j++) {
+      var d0 = 20 + j * (pl - 40) / nd;
+      svg += '<line class="cr-dash" x1="' + (dub[0] + ux * d0).toFixed(1) + '" y1="' + (dub[1] + uy * d0).toFixed(1) + '" x2="' + (dub[0] + ux * (d0 + 7)).toFixed(1) + '" y2="' + (dub[1] + uy * (d0 + 7)).toFixed(1) + '" style="--d:' + (ptr + j * .5 / nd).toFixed(2) + 's"/>';
+    }
+    at[7] = ptr + .55;
+    P.forEach(function (p, n) {
+      svg += '<g transform="translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')"><g class="cr-star' + (n === 7 ? ' is-pole' : '') + '" style="--d:' + at[n].toFixed(2) + 's"><circle r="' + (n === 7 ? 22 : 15) + '" fill="url(#crG)"/><circle class="c" r="' + (n === 7 ? 2.8 : 2.2) + '"/></g></g>';
+    });
+    var hx = (P[1][0] + P[2][0]) / 2, hy = Math.max(P[1][1], P[2][1]) + 30;
+    svg += '<text class="cr-lab" x="' + hx.toFixed(1) + '" y="' + hy.toFixed(1) + '" text-anchor="middle" style="--d:3.55s">Жетіқарақшы</text>';
+    svg += '<text class="cr-lab" x="' + (pole[0] + 18).toFixed(1) + '" y="' + (pole[1] + 5).toFixed(1) + '" style="--d:3.8s">Темірқазық</text>';
+    crSky.setAttribute('viewBox', '0 0 ' + W + ' ' + H); crSky.setAttribute('width', W); crSky.setAttribute('height', H);
+    crSky.innerHTML = svg;
+  }
+  function rollCredits(v) {
+    if (!crEl || !crSky) return;
+    if (v && !credits) {
+      root.classList.remove('is-credits-out'); crEl.classList.remove('is-static');
+      drawSky();
+      var fin = slides[deck.cur], c0 = World.cam(), end = { y: c0.y + CR_SHOT.cy, z: c0.z * CR_SHOT.z };
+      var lastT = '';
+      World.onFrame(function (u, hz) {
+        var W = innerWidth, H = innerHeight, k = u.z / end.z, dy = u.y - end.y;
+        var tx = W / 2 * (1 - k), ty = H / 2 * (1 - k) + H * hz * (k - 1) - H * u.z * dy;
+        var t = 'matrix(' + k.toFixed(4) + ',0,0,' + k.toFixed(4) + ',' + tx.toFixed(1) + ',' + ty.toFixed(1) + ')';
+        if (t !== lastT) { lastT = t; crSky.style.transform = t; }
+      });
+      root.classList.add('is-credits');
+      World.mood(CR_MOOD, 1.6); World.shot(CR_SHOT.cy, CR_SHOT.z, 3400); World.dipA(0);
+      Sfx.whoosh(1, 1.4);
+      var t1 = setTimeout(function () { Sfx.strum(); }, 3900);
+      credits = { fin: fin, t: [t1] };
+    } else if (!v && credits) {
+      endCredits(false);
+    }
+  }
+  /* a resize (fullscreen on or off) lays the sky out again, without replaying it */
+  addEventListener('resize', function () { if (credits) { crEl.classList.add('is-static'); drawSky(); } });
+  function endCredits(cut) {
+    if (!credits) return;
+    var c = credits; credits = null;
+    c.t.forEach(clearTimeout);
+    World.onFrame(null); World.dipA(1, cut);
+    root.classList.remove('is-credits');
+    if (cut) { World.shot(0, 1, 0); root.classList.remove('is-credits-out'); return; }
+    World.mood(c.fin, 1.2); World.shot(0, 1, 1400);
+    root.classList.add('is-credits-out');
+    setTimeout(function () { if (!credits) root.classList.remove('is-credits-out'); }, 650);
+  }
   function enter(idx) {
+    if (slides[idx] && slides[idx].id === 'cover') { opening(slides[idx]); return; }
     root.classList.add('cin-open');
     setTimeout(function () { root.classList.remove('cin-open'); }, 1600);
     applyMood(slides[idx], .05);
@@ -5664,11 +5873,12 @@ var Cine = (function () {
   setOn(on);
   return {
     on: function () { return on; }, set: setOn, toggle: function () { setOn(!on); },
-    swap: swap, enter: enter, busy: function () { return !!busy || !!mv || Space.busy(); }, skip: skip, readSync: readSync,
+    swap: swap, enter: enter, busy: function () { return !!busy || !!mv || !!shot || Space.busy(); }, skip: skip, readSync: readSync,
+    credits: function (v) { if (v === undefined) return !!credits; rollCredits(v); },
     age: function () { return performance.now() - swapT; },
     /* an overlay or the blank screen covers the world: stop drawing it */
     pause: function (v) { World.pause(v); Life.pause(v); FX.pause(v); },
-    exit: function () { clearTimers(); Space.finish(true); if (mv) mv.end(); busy = null; if (chapterEl) chapterEl.className = 'chapter'; slides.forEach(clean); readSync(); }
+    exit: function () { if (shot) shot.end(true); endCredits(true); clearTimers(); Space.finish(true); if (mv) mv.end(); busy = null; if (chapterEl) chapterEl.className = 'chapter'; slides.forEach(clean); readSync(); }
   };
 })();
 
