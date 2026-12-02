@@ -1082,8 +1082,11 @@ html:not(.is-lesson) .ttoast{bottom:24px}
 /* the shown slide keeps its own GPU layer, so a flight can start without repainting it */
 .has-cine.is-lesson .slide.is-active,.has-cine.is-lesson .slide.in-space{will-change:transform, opacity}
 /* the glass of a flying panel is its own layer that only fades: landing never repaints the slide */
-.has-cine.is-lesson .slide::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:30px; background:rgba(238,241,234,.58); box-shadow:inset 0 0 0 1px rgba(255,255,255,.55); opacity:0; transition:opacity .6s var(--ease); pointer-events:none}
-.has-cine.is-lesson .slide--dark::before,.has-cine.is-lesson .slide--cover::before{background:rgba(9,26,19,.6); box-shadow:inset 0 0 0 1px rgba(217,182,106,.28)}
+.has-cine.is-lesson .slide::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:30px; pointer-events:none; opacity:0; transition:opacity .6s var(--ease);
+  /* glass: a sheen from the sun's side, an engraved brass frame and ornament corners */
+  background:linear-gradient(var(--sheen-a,135deg), rgba(255,255,255,.34), rgba(255,255,255,0) 42%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") left 10px top 10px / 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(60 0) scale(-1 1)' fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") right 10px top 10px / 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(0 60) scale(1 -1)' fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") left 10px bottom 10px / 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(60 60) scale(-1 -1)' fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") right 10px bottom 10px / 46px no-repeat, rgba(238,241,234,.58);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55); outline:1px solid rgba(191,148,67,.42); outline-offset:-11px}
+.has-cine.is-lesson .slide--dark::before,.has-cine.is-lesson .slide--cover::before{background:linear-gradient(var(--sheen-a,135deg), rgba(255,214,160,.16), rgba(255,214,160,0) 42%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") left 10px top 10px / 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(60 0) scale(-1 1)' fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") right 10px top 10px / 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(0 60) scale(1 -1)' fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") left 10px bottom 10px / 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='translate(60 60) scale(-1 -1)' fill='none' stroke='%23BF9443' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 54V20Q6 6 20 6h34'/%3E%3Cpath d='M12 54V22q0-10 10-10h32' opacity='.55'/%3E%3Cpath d='M20 30c0-6 4-10 10-10 5 0 8 3 8 7 0 3-2 5-5 5-2 0-4-2-3-4'/%3E%3C/g%3E%3C/svg%3E") right 10px bottom 10px / 46px no-repeat, rgba(9,26,19,.6); box-shadow:inset 0 0 0 1px rgba(217,182,106,.3); outline:1px solid rgba(217,182,106,.4); outline-offset:-11px}
 .has-cine.is-lesson .slide.in-space::before{opacity:1; transition:none}
 #life{position:fixed; inset:0; width:100%; height:100%; z-index:-1; display:none; pointer-events:none}
 #fx{position:fixed; inset:0; width:100%; height:100%; z-index:68; display:none; pointer-events:none}
@@ -1175,6 +1178,29 @@ html:not(.is-lesson) .ttoast{bottom:24px}
 }
 @media print{#world,#life,#fx,.chapter,.cinopen,.topbar,.hud,.readbar,.overlay,.shelf{display:none} .slide{break-inside:avoid}}
 
+/* ==========================================================================
+   PROJECTOR MODE (P): for washed-out projectors and bright rooms
+   ========================================================================== */
+.is-proj{--ink:#0B1A13; --ink-2:#1F3229; --ink-3:#3A4D44; --line:rgba(20,38,30,.26); --line-2:rgba(20,38,30,.16)}
+.is-proj.is-lesson .slide{font-weight:500}
+.is-proj.is-lesson .slide :is(h2,h3,h4,b,strong){font-weight:800}
+.is-proj .slide--dark :is(h2,h3,p,li,span,small){text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.is-proj .slide--dark .stagehead__meta,.is-proj .bgkui p,.is-proj .results__hint,.is-proj .hero__resume,.is-proj .sheet__total small{color:rgba(238,241,234,.9)}
+.is-proj :is(.media__time,.media__empty p,.media__src,.flip__hint,.sticky small){opacity:.95}
+.is-proj.has-cine.is-lesson .slide::before{background-color:rgba(238,241,234,.84)}
+.is-proj.has-cine.is-lesson .slide--dark::before,.is-proj.has-cine.is-lesson .slide--cover::before{background-color:rgba(9,26,19,.84)}
+.is-proj.has-world:not(.is-lesson) .slide{background:rgba(238,241,234,.9)}
+.is-proj.has-world:not(.is-lesson) .slide--dark{background:rgba(13,34,25,.8)}
+.is-proj .chapter__scrim{background:radial-gradient(ellipse 60% 50% at 50% 50%, rgba(4,13,9,.75), rgba(4,13,9,.45) 65%, rgba(4,13,9,.6))}
+.is-proj .stagehead__meta{color:var(--ink-2)}
+
+/* heading words rise from behind their line */
+.lw{display:inline-block; overflow:hidden; vertical-align:bottom; padding:.08em 0 .14em; margin:-.08em 0 -.14em}
+.lwi{display:inline-block}
+.has-cine.is-lesson .slide.cin-hold .lwi{transform:translateY(112%)}
+.has-cine.is-lesson .slide.cin-enter .lwi{animation:lwRise .95s cubic-bezier(.2,.85,.25,1) both; animation-delay:calc(.08s + var(--ln,0) * 120ms + var(--wi,0) * 24ms)}
+@keyframes lwRise{from{transform:translateY(112%)}}
+
 </style>
 <noscript><style>html.is-loading body{opacity:1}</style></noscript>
 </head>
@@ -1209,6 +1235,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="2"/><path d="M7 3v18M17 3v18M2.5 12h19M2.5 7.5H7M2.5 16.5H7M17 7.5h4.5M17 16.5h4.5"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 7h5M12 10.5h7M12 14h7M12 17.5h4.5"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
@@ -2002,6 +2029,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
     <span class="hud__sep opt"></span>
     <button class="iconbtn opt hud__tog" data-act="cine" aria-pressed="true" aria-label="Кино режимі: тірі дала фоны (C)"><svg class="ic"><use href="#i-film"/></svg></button>
     <button class="iconbtn opt hud__tog" data-act="sound" aria-pressed="false" aria-label="Дала дыбысы: жел, домбыра (N)"><svg class="ic"><use href="#i-mute"/></svg></button>
+    <button class="iconbtn opt hud__tog" data-act="proj" aria-pressed="false" aria-label="Проектор режимі: контраст пен анық мәтін (P)"><svg class="ic"><use href="#i-contrast"/></svg></button>
     <span class="hud__sep opt"></span>
     <button class="iconbtn" data-act="full" aria-label="Толық экран (F)"><svg class="ic"><use href="#i-full"/></svg></button>
     <button class="iconbtn opt" data-act="help" aria-label="Пернелер (?)"><svg class="ic"><use href="#i-help"/></svg></button>
@@ -2033,6 +2061,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
       <span><kbd>L</kbd></span><span>Тірі бөлме: оқушылар тізімі, бөлімдерді ашу-жабу, CSV</span>
       <span><kbd>C</kbd></span><span>Кино режимі: тірі дала фоны, камера ауысулары, тарау карталары. Әлсіз компьютерде өшіріңіз</span>
       <span><kbd>N</kbd></span><span>Дала дыбысы: жел, ауысу дыбысы, домбыра. Күй немесе бейне ойнағанда жел өзі бәсеңдейді</span>
+      <span><kbd>P</kbd></span><span>Проектор режимі: аспан тереңірек, мәтін қоюырақ, әйнек тығызырақ. Жарық сыныпта немесе ескі проекторда қосыңыз</span>
       <span><kbd>Esc</kbd></span><span>Терезені жабу / сабақ режимінен шығу</span>
     </div>
     <p class="note" style="margin-top:1.2rem">Аудио мен бейне: сайт папкасындағы <b>media/zhumyr-kylysh.mp3</b>, <b>media/kishkentai.mp3</b>, <b>media/bokey-orda-video.mp4</b> файлдарын өзі табады. Болмаса, сабақ кезінде файлды таңдауға немесе YouTube сілтемесін қоюға болады.</p>
@@ -2745,6 +2774,7 @@ function act(name, src) {
     case 'room': if (openId === 'room') closeAll(); else Live.open(); break;
     case 'cine': Cine.toggle(); break;
     case 'sound': Sfx.toggle(); break;
+    case 'proj': setProj(!projOn); break;
     case 'help': openOverlay('help'); break;
     case 'shelf': toggleShelf(); break;
     case 'full': toggleFull(); break;
@@ -2820,6 +2850,7 @@ document.addEventListener('keydown', function (e) {
   if (k === 'l' || k === 'L' || k === 'д' || k === 'Д') { act('room'); return; }
   if (k === 'c' || k === 'C' || k === 'с' || k === 'С') { act('cine'); return; }
   if (k === 'n' || k === 'N' || k === 'т' || k === 'Т') { act('sound'); return; }
+  if (k === 'p' || k === 'P' || k === 'з' || k === 'З') { act('proj'); return; }
   if (!deck.lesson) return;
   if (e.repeat && /^(ArrowRight|ArrowLeft|ArrowDown|ArrowUp|PageDown|PageUp| )$/.test(k)) { e.preventDefault(); return; }
   if (blank.classList.contains('is-on') && k !== 'b' && k !== 'B' && k !== 'и' && k !== 'И' && k !== '.') { toggleBlank(); e.preventDefault(); return; }
@@ -5296,12 +5327,47 @@ var Cine = (function () {
     var o = $('.fin__orns', slide); if (o) o.classList.remove('is-forming');
   }
   /* the build has its own timer: skipping a flight must not leave a slide half-built */
+  /* headings rise line by line from behind an invisible edge, like film titles */
+  var HEADS = '.stagehead__title, .slidehead__title, .slide__body .h3, .kui__name, .fin__title, .s1__hello';
+  function splitWords(h) {
+    if (h.__split) return;
+    h.__split = true;
+    var walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walk.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      var parts = t.nodeValue.split(/(\s+)/), frag = document.createDocumentFragment();
+      parts.forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+        var o = document.createElement('span'), i = document.createElement('span');
+        o.className = 'lw'; i.className = 'lwi'; i.textContent = w; o.appendChild(i); frag.appendChild(o);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  function lineUp(slide) {
+    $$(HEADS, slide).forEach(function (h) {
+      splitWords(h);
+      var ws = $$('.lw', h), top = null, ln = -1, wi = 0;
+      ws.forEach(function (w) {
+        var y = w.offsetTop;
+        if (top === null || y > top + 4) { top = y; ln++; wi = 0; }
+        w.style.setProperty('--ln', ln); w.style.setProperty('--wi', wi++);
+      });
+    });
+  }
   function build(slide) {
     slide.classList.remove('cin-hold', 'tr-in');
+    lineUp(slide);
     void slide.offsetWidth;
     slide.classList.add('tr-in', 'cin-enter');
     clearTimeout(buildT);
-    buildT = setTimeout(function () { slide.classList.remove('cin-enter', 'tr-in'); blocks(slide).forEach(function (b) { b.classList.remove('cin-b'); }); }, 2100);
+    buildT = setTimeout(function () { slide.classList.remove('cin-enter', 'tr-in'); blocks(slide).forEach(function (b) { b.classList.remove('cin-b'); }); }, 2400);
+  }
+  /* the glass catches the light from where the sun is */
+  function sheen(els) {
+    var m = MOODS(els[els.length - 1]), a = Math.round(180 + Math.max(-1, Math.min(1, m.sun[0])) * 48);
+    els.forEach(function (e) { e.style.setProperty('--sheen-a', a + 'deg'); });
   }
   /* chapter cards, each with its own type treatment */
   function chapter(n, onOut, delay) {
@@ -5362,6 +5428,7 @@ var Cine = (function () {
     var built = false;
     move.onMid = function () { if (!isChapter && !built) { built = true; build(to); } };
     if (!isChapter) { Sfx.whoosh(dir, move.dur / 1400); }
+    sheen([from, to]);
     Space.fly(fi, ti, move, function () {
       if (!built && !isChapter) { built = true; build(to); }
       if (st === 8) ornaments(to);
@@ -5470,6 +5537,16 @@ var Cine = (function () {
   };
 })();
 
+
+/* projector mode: deeper sky, more contrast, denser glass, heavier text, for washed-out classroom projectors */
+var projOn = false;
+function setProj(v) {
+  projOn = !!v; store.set('projector', projOn);
+  root.classList.toggle('is-proj', projOn);
+  if (World && World.ok()) World.setGrade(projOn);
+  $$('[data-act="proj"]').forEach(function (b) { b.classList.toggle('is-on', projOn); b.setAttribute('aria-pressed', String(projOn)); });
+}
+setProj(store.get('projector', false));
 
 /* ======================================================= INIT */
 function init() {
