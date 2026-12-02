@@ -1201,6 +1201,21 @@ html:not(.is-lesson) .ttoast{bottom:24px}
 .has-cine.is-lesson .slide.cin-enter .lwi{animation:lwRise .95s cubic-bezier(.2,.85,.25,1) both; animation-delay:calc(.08s + var(--ln,0) * 120ms + var(--wi,0) * 24ms)}
 @keyframes lwRise{from{transform:translateY(112%)}}
 
+/* calm moves inside a stage */
+.has-cine.is-lesson .slide.mv-focus-out{animation:mvFocusOut .78s cubic-bezier(.5,0,.75,.4) both; will-change:transform, opacity, filter}
+.has-cine.is-lesson .slide.mv-focus-in{animation:mvFocusIn .9s cubic-bezier(.2,.7,.25,1) .12s both; will-change:transform, opacity, filter}
+@keyframes mvFocusOut{to{opacity:0; filter:blur(9px); transform:scale(1.035)}}
+@keyframes mvFocusIn{from{opacity:0; filter:blur(10px); transform:scale(.97)}}
+.has-cine.is-lesson .slide.mv-fade-out{animation:mvFadeOut .6s ease-in both}
+.has-cine.is-lesson .slide.mv-fade-in{animation:mvFadeIn .8s var(--ease) .1s both}
+@keyframes mvFadeOut{to{opacity:0; transform:scale(1.03)}}
+@keyframes mvFadeIn{from{opacity:0; transform:scale(.975)}}
+.has-cine.is-lesson .slide.mv-push-out .mvb{animation:mvPushOut .6s cubic-bezier(.55,0,.8,.25) both; animation-delay:calc(var(--k,0) * 40ms)}
+.has-cine.is-lesson .slide.mv-push-in .mvb{animation:mvPushIn .85s cubic-bezier(.16,.84,.24,1) both; animation-delay:calc(.24s + var(--k,0) * 65ms)}
+@keyframes mvPushOut{to{opacity:0; transform:translate3d(calc(var(--dir,1) * -120px), 0, 0)}}
+@keyframes mvPushIn{from{opacity:0; transform:translate3d(calc(var(--dir,1) * 160px), 0, 0)}}
+@media (prefers-reduced-motion:reduce){.mv-focus-out,.mv-focus-in,.mv-push-out .mvb,.mv-push-in .mvb{animation:none!important}}
+
 </style>
 <noscript><style>html.is-loading body{opacity:1}</style></noscript>
 </head>
@@ -4745,22 +4760,63 @@ var Life = (function () {
     var c = n > .5 ? [6, 18, 12] : [Math.round(st.l1[0] * 150), Math.round(st.l1[1] * 160), Math.round(st.l1[2] * 150)];
     return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
   }
-  /* a galloping horse with its rider, drawn from a few strokes (unit: horse height) */
+  /* a galloping horse with its rider (unit: height at the withers, ground at y = 0, facing +x).
+     Legs have two segments and follow a rotary gallop; the rider leans into it, cape and pennant in the wind. */
+  var GAIT = [[.3, 0], [.22, .55], [-.3, 2.7], [-.37, 3.2]];
+  function leg(hx, hy, a, bend, front, L1, L2) {
+    var kx = hx + Math.sin(a) * L1, ky = hy + Math.cos(a) * L1, a2 = a + (front ? -bend : bend);
+    ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(kx + Math.sin(a2) * L2, ky + Math.cos(a2) * L2);
+  }
   function rider(x, y, h, ph, dir, fill, spear) {
     ctx.save(); ctx.translate(x, y); ctx.scale(dir * h, h);
-    var bob = Math.sin(ph * 2) * .035;
-    ctx.fillStyle = fill; ctx.strokeStyle = fill; ctx.lineCap = 'round';
-    ctx.lineWidth = .075;
-    var legs = [[.28, 0], [.2, .9], [-.26, 1.9], [-.34, 2.8]];
-    legs.forEach(function (L) { var a = Math.sin(ph + L[1]) * .55; ctx.beginPath(); ctx.moveTo(L[0], -.5 + bob); ctx.lineTo(L[0] + Math.sin(a) * .34, -.5 + bob + Math.cos(a) * .44); ctx.stroke(); });
-    ctx.beginPath(); ctx.ellipse(0, -.6 + bob, .42, .15, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(.26, -.66 + bob); ctx.quadraticCurveTo(.44, -.86 + bob, .5, -.98 + bob); ctx.lineTo(.62, -.95 + bob); ctx.lineTo(.6, -.86 + bob); ctx.quadraticCurveTo(.44, -.7 + bob, .36, -.52 + bob); ctx.closePath(); ctx.fill();
-    ctx.lineWidth = .06; ctx.beginPath(); ctx.moveTo(-.4, -.66 + bob); ctx.quadraticCurveTo(-.6, -.62 + bob + Math.sin(ph) * .05, -.64, -.4 + bob); ctx.stroke();
-    ctx.lineWidth = .09; ctx.beginPath(); ctx.moveTo(.02, -.7 + bob); ctx.lineTo(.12, -1.08 + bob); ctx.stroke();
-    ctx.beginPath(); ctx.arc(.14, -1.17 + bob, .075, 0, Math.PI * 2); ctx.fill();
+    var bob = Math.sin(ph * 2) * .035, pitch = Math.sin(ph * 2 + .8) * .04, wv = Math.sin(ph * 1.7);
+    ctx.fillStyle = fill; ctx.strokeStyle = fill; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.translate(0, bob); ctx.rotate(pitch);
+    /* legs */
+    ctx.lineWidth = .085; ctx.beginPath();
+    GAIT.forEach(function (g, i) {
+      var front = i < 2, p = ph + g[1];
+      var a = front ? .62 * Math.sin(p) : -.55 * Math.sin(p + .3), bend = Math.max(0, Math.sin(p + (front ? 1.3 : -1.1))) * (front ? 1.25 : .9);
+      leg(g[0], front ? -.62 : -.64, a, bend, front, .28, .33);
+    });
+    ctx.stroke();
+    /* body, neck, head */
+    ctx.beginPath();
+    ctx.moveTo(-.46, -.72); ctx.bezierCurveTo(-.4, -.88, -.08, -.83, .2, -.86);
+    ctx.bezierCurveTo(.3, -.98, .42, -1.12, .52, -1.2);
+    ctx.lineTo(.58, -1.26); ctx.lineTo(.6, -1.19);
+    ctx.bezierCurveTo(.68, -1.14, .76, -1.07, .82, -1.02);
+    ctx.quadraticCurveTo(.84, -.97, .78, -.96);
+    ctx.lineTo(.66, -1.0);
+    ctx.bezierCurveTo(.58, -.96, .5, -.84, .44, -.7);
+    ctx.bezierCurveTo(.4, -.56, .26, -.52, .1, -.52);
+    ctx.lineTo(-.24, -.53);
+    ctx.bezierCurveTo(-.4, -.54, -.5, -.6, -.46, -.72);
+    ctx.fill();
+    /* mane and tail, streaming */
+    ctx.lineWidth = .045; ctx.beginPath();
+    ctx.moveTo(.5, -1.17); ctx.quadraticCurveTo(.36, -1.1 + wv * .02, .22, -1.02 + wv * .03);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-.44, -.78); ctx.bezierCurveTo(-.62, -.8 + wv * .04, -.76, -.72, -.9, -.64 + wv * .08);
+    ctx.bezierCurveTo(-.76, -.62 + wv * .05, -.6, -.66, -.45, -.68); ctx.closePath(); ctx.fill();
+    /* rider: leg, torso, head with a pointed helmet */
+    ctx.lineWidth = .075; ctx.beginPath();
+    ctx.moveTo(.04, -.88); ctx.lineTo(.16, -.72); ctx.lineTo(.1, -.58);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-.04, -.86); ctx.lineTo(.1, -.86); ctx.lineTo(.24, -1.24); ctx.lineTo(.12, -1.26); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(.21, -1.33, .07, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(.15, -1.36); ctx.lineTo(.22, -1.52); ctx.lineTo(.28, -1.36); ctx.closePath(); ctx.fill();
+    /* cape */
+    ctx.beginPath();
+    ctx.moveTo(.13, -1.24); ctx.bezierCurveTo(-.05, -1.25 + wv * .04, -.22, -1.16 + wv * .07, -.34, -1.08 + wv * .1);
+    ctx.lineTo(-.2, -1.02 + wv * .05); ctx.bezierCurveTo(-.08, -1.04, .02, -1.0, .07, -.92); ctx.closePath(); ctx.fill();
     if (spear) {
-      ctx.lineWidth = .028; ctx.beginPath(); ctx.moveTo(-.16, -.86 + bob); ctx.lineTo(.62, -1.62 + bob); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(.56, -1.56 + bob); ctx.lineTo(.4, -1.48 + bob + Math.sin(ph * 1.3) * .03); ctx.lineTo(.5, -1.46 + bob); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = .026; ctx.beginPath(); ctx.moveTo(-.22, -.92); ctx.lineTo(.86, -1.62); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(.86, -1.62); ctx.lineTo(.78, -1.55); ctx.lineTo(.92, -1.68); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(.74, -1.55); ctx.quadraticCurveTo(.6, -1.5 + wv * .05, .52, -1.41 + wv * .06); ctx.lineTo(.66, -1.47); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.lineWidth = .05; ctx.beginPath(); ctx.moveTo(.22, -1.18); ctx.lineTo(.38, -1.06); ctx.stroke();
     }
     ctx.restore();
   }
@@ -4795,9 +4851,33 @@ var Life = (function () {
     var wing = eagle.flap > 0 ? Math.sin(t * 9) * .5 : .12 + Math.sin(t * .8) * .05;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.cos(eagle.a) * .12);
     ctx.fillStyle = col(st, st.night > .5 ? .8 : .55);
-    ctx.beginPath(); ctx.moveTo(-2.4, -wing * 1.2); ctx.quadraticCurveTo(-1.2, -.5 - wing, 0, .1); ctx.quadraticCurveTo(1.2, -.5 - wing, 2.4, -wing * 1.2); ctx.quadraticCurveTo(1.2, -.05, 0, .45); ctx.quadraticCurveTo(-1.2, -.05, -2.4, -wing * 1.2); ctx.fill();
+    eagleShape(wing);
     ctx.restore();
     return true;
+  }
+  /* a steppe eagle seen from below: broad wings with fingered primaries, fanned tail */
+  function eagleShape(wing) {
+    var L = wing;
+    ctx.beginPath();
+    for (var side = -1; side <= 1; side += 2) {
+      var hx = 1.42, hyT = -.32 - L * 1.05, hyB = .14 - L * .9;
+      ctx.moveTo(side * .1, -.14);
+      ctx.bezierCurveTo(side * .45, -.3 - L * .35, side * .8, -.36 - L * .6, side * 1.05, -.33 - L * .78);
+      ctx.lineTo(side * hx, hyT);
+      for (var f = 0; f < 5; f++) {
+        var b0 = hyT + (hyB - hyT) * (f / 5), b1 = hyT + (hyB - hyT) * ((f + .84) / 5), tx = side * (2.02 - f * .085), ty = hyT - .1 + f * .15 - L * .12;
+        ctx.lineTo(side * hx, b0);
+        ctx.lineTo(tx - side * .1, ty - .035); ctx.lineTo(tx, ty + .045);
+        ctx.lineTo(side * hx, b1);
+      }
+      ctx.lineTo(side * hx, hyB);
+      ctx.bezierCurveTo(side * 1.1, .14 - L * .6, side * .6, .32 - L * .25, side * .13, .27);
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, .04, .16, .34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -.3, .1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-.12, .3); ctx.lineTo(-.3, .74); ctx.quadraticCurveTo(0, .84, .3, .74); ctx.lineTo(.12, .3); ctx.closePath(); ctx.fill();
   }
   var tSprite = null;
   function tumbleSprite() {
@@ -4855,7 +4935,14 @@ var Life = (function () {
     },
     start: function () { if (!cv) return; size(); on = true; if (!raf) raf = requestAnimationFrame(loop); },
     stop: function () { on = false; dirty = false; if (ctx) ctx.clearRect(0, 0, W, H); },
-    pause: function (v) { paused = !!v; }
+    pause: function (v) { paused = !!v; },
+    /* QA: draw a gallop cycle and the eagle large into another canvas */
+    sheet: function (c) {
+      var keep = ctx; ctx = c.getContext('2d'); ctx.fillStyle = '#e9e4d6'; ctx.fillRect(0, 0, c.width, c.height);
+      for (var i = 0; i < 8; i++) rider(70 + i * 150, 230, 110, i / 8 * Math.PI * 2, 1, '#1c2a22', i % 2 === 0);
+      for (var j = 0; j < 3; j++) { ctx.save(); ctx.translate(250 + j * 380, 360); ctx.scale(60, 60); ctx.fillStyle = '#1c2a22'; eagleShape([.12, .5, -.3][j]); ctx.restore(); }
+      ctx = keep;
+    }
   };
 })();
 
@@ -5277,13 +5364,52 @@ var Space = (function () {
   }
   addEventListener('resize', function () { layout(); });
   layout();
-  return { layout: layout, fly: fly, finish: finish, busy: function () { return !!flight; }, pose: pose, sync: sync };
+  var drift = 0;
+  function driftTo(ai, bi, dur) {
+    cancelAnimationFrame(drift);
+    var A = poses[ai], B = poses[bi], t0 = performance.now();
+    (function frame(now) {
+      var t = Math.min(1, (now - t0) / dur), e = ease(t);
+      sync(lerp(A, B, e), 0);
+      drift = t < 1 ? requestAnimationFrame(frame) : 0;
+    })(t0);
+  }
+  return { layout: layout, fly: fly, finish: function (snap) { if (drift) { cancelAnimationFrame(drift); drift = 0; } finish(snap); }, busy: function () { return !!flight; }, pose: pose, sync: sync, driftTo: driftTo };
 })();
 
 /* ------------------------------------------------------- the director */
 var Cine = (function () {
   var on = store.get('cine', true) && World.ok() && !RM;
-  var chapterEl = $('#chapter'), busy = null, timers = [], swapT = 0;
+  var chapterEl = $('#chapter'), busy = null, timers = [], swapT = 0, mv = null;
+  /* inside a stage some steps do not fly: a focus pull (the old slide blurs out, the new one sharpens in place)
+     or a layered push (header and cards slide through at different depths); signature flights stay */
+  var CALM = { 's2a>s2b': 'push', 's3a>s3b': 'focus', 's5a>s5b': 'focus', 's7a>s7b': 'focus', 's7b>s7c': 'push' };
+  function layers(slide) {
+    var head = $('.stagehead, .slidehead', slide), list = head ? [head] : [];
+    var body = $('.slide__body', slide); if (body) list = list.concat($$(':scope > *', body).slice(0, 9));
+    return list;
+  }
+  function calm(kind, from, to, fi, ti, dir) {
+    var dur = kind === 'focus' ? 1000 : 1150;
+    var lite = kind === 'focus' && (World.quality().scale < .45 || World.quality().hi < .99);
+    var cls = kind === 'focus' ? ['mv-focus-out', 'mv-focus-in'] : ['mv-push-out', 'mv-push-in'];
+    if (lite) { cls = ['mv-fade-out', 'mv-fade-in']; }
+    from.classList.add('is-leaving');
+    [from, to].forEach(function (sl) { sl.style.setProperty('--dir', dir > 0 ? 1 : -1); layers(sl).forEach(function (b, i) { b.classList.add('mvb'); b.style.setProperty('--k', i); }); });
+    void to.offsetWidth;
+    from.classList.add(cls[0]); to.classList.add(cls[1]);
+    Space.driftTo(fi, ti, dur + 200);
+    lineUp(to); to.classList.add('cin-enter');
+    var t = setTimeout(end, dur + 80);
+    function end() {
+      clearTimeout(t); mv = null;
+      from.classList.remove(cls[0], 'is-leaving'); to.classList.remove(cls[1]);
+      [from, to].forEach(function (sl) { layers(sl).forEach(function (b) { b.classList.remove('mvb'); }); });
+      clearTimeout(buildT); buildT = setTimeout(function () { to.classList.remove('cin-enter'); }, 1400);
+      to.dispatchEvent(new CustomEvent('cine:settle', { bubbles: true }));
+    }
+    mv = { end: end };
+  }
   var CH = {
     1: ['1-кезең', 'Ұйымдастыру', '3 минут', null, null, 'sand'],
     2: ['2-кезең', 'Үй тапсырмасын тексеру', '4 минут', null, null, 'rise'],
@@ -5400,7 +5526,7 @@ var Cine = (function () {
     later(finishChapter, hold + 520);
   }
   function finishChapter() { if (!busy) return; var f = busy; busy = null; chapterEl.className = 'chapter'; $('#chT').style.visibility = ''; f(); }
-  function skip() { clearTimers(); Space.finish(true); if (busy) finishChapter(); }
+  function skip() { clearTimers(); Space.finish(true); if (mv) mv.end(); if (busy) finishChapter(); }
   if (chapterEl) chapterEl.addEventListener('click', function () { if (busy) skip(); });
 
   /* the one call deck.go() makes */
@@ -5410,6 +5536,7 @@ var Cine = (function () {
     clearTimers();
     if (busy) { var f = busy; busy = null; chapterEl.className = 'chapter'; f(); }
     Space.finish(true);
+    if (mv) mv.end();
     slides.forEach(function (s) { if (s !== from && s !== to) { clean(s); s.classList.remove('is-leaving'); } });
     clean(from); clean(to);
     var sf = stageOf(from), st = stageOf(to), fwd = dir > 0, newStage = st !== sf;
@@ -5418,6 +5545,14 @@ var Cine = (function () {
     if (fwd && key === 'cover>s1') { FX.dissolve($$('.hero__title .w', from)); FX.burst(innerWidth * .25, innerHeight * .45, { n: 40, rgb: '226,214,160', v: 220, g: -40, dur: 1.4 }); }
     if (fwd && key === 's3b>s4a') FX.sandstorm(2.2);
     if (st === 8) { var orn = $('.fin__orns', to); if (orn) orn.classList.add('is-forming'); }
+    var calmKind = !newStage ? (CALM[key] || CALM[to.id + '>' + from.id]) : null;
+    if (calmKind) {
+      to.classList.add('is-active'); from.classList.remove('is-active');
+      applyMood(to, 1.1);
+      Sfx.whoosh(dir, .6);
+      calm(calmKind, from, to, fi, ti, dir);
+      return;
+    }
     arm(to);
     to.classList.add('is-active');
     from.classList.remove('is-active');
@@ -5529,11 +5664,11 @@ var Cine = (function () {
   setOn(on);
   return {
     on: function () { return on; }, set: setOn, toggle: function () { setOn(!on); },
-    swap: swap, enter: enter, busy: function () { return !!busy || Space.busy(); }, skip: skip, readSync: readSync,
+    swap: swap, enter: enter, busy: function () { return !!busy || !!mv || Space.busy(); }, skip: skip, readSync: readSync,
     age: function () { return performance.now() - swapT; },
     /* an overlay or the blank screen covers the world: stop drawing it */
     pause: function (v) { World.pause(v); Life.pause(v); FX.pause(v); },
-    exit: function () { clearTimers(); Space.finish(true); busy = null; if (chapterEl) chapterEl.className = 'chapter'; slides.forEach(clean); readSync(); }
+    exit: function () { clearTimers(); Space.finish(true); if (mv) mv.end(); busy = null; if (chapterEl) chapterEl.className = 'chapter'; slides.forEach(clean); readSync(); }
   };
 })();
 
@@ -5561,7 +5696,7 @@ function init() {
   if (location.hash === '#lesson') { /* deep link: open in lesson mode without fullscreen */ act('lesson'); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-window.__lesson = { go: function (i) { go(i); }, next: next, prev: prev, enter: enterLesson, exit: exitLesson, slides: slides, deck: deck, clock: clock, Steps: Steps, map: LessonMap, live: Live, cine: Cine, world: World, sfx: Sfx };
+window.__lesson = { go: function (i) { go(i); }, next: next, prev: prev, enter: enterLesson, exit: exitLesson, slides: slides, deck: deck, clock: clock, Steps: Steps, map: LessonMap, live: Live, cine: Cine, world: World, sfx: Sfx, life: Life };
 })();
 
 </script>
