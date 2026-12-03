@@ -417,6 +417,25 @@ ul,ol{margin:0; padding:0}
 .media__video{display:none; width:100%; aspect-ratio:16/9; border-radius:var(--r-md); background:#000}
 .media--video[data-state="ready"] .media__video{display:block}
 .media--video[data-state="ready"] .media__player{display:none}
+.media--custom[data-state="ready"] .media__player{display:flex}
+/* the kүй window: the performance fills the card, the title and the play bar sit over it */
+.kui__screen{position:absolute; inset:0; z-index:0; overflow:hidden; border-radius:inherit; pointer-events:none}
+.kui__screen .media__video{display:block; width:100%; height:100%; aspect-ratio:auto; border-radius:0; object-fit:cover; opacity:0; filter:saturate(.7) brightness(.8); transition:opacity .9s var(--ease), filter .9s var(--ease); pointer-events:auto; cursor:pointer; background:transparent}
+.kui:has(.media[data-state="ready"]) .kui__screen .media__video{opacity:.5}
+.kui.is-playing .kui__screen .media__video{opacity:1; filter:none}
+.kui__screen::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(8,22,16,.9) 0%, rgba(8,22,16,.45) 32%, rgba(8,22,16,0) 52%, rgba(8,22,16,.2) 72%, rgba(8,22,16,.88) 100%); transition:opacity .9s var(--ease)}
+.kui.is-playing .kui__screen::after{opacity:.7}
+.kui--video .kui__strings{display:none}
+.kui--video .kui__map{transition:opacity .9s var(--ease)}
+.kui--video:has(.media[data-state="ready"]) .kui__map{opacity:0}
+.kui--video .kui__head{transition:opacity .7s var(--ease), transform .7s var(--ease)}
+.kui--video.is-playing .kui__head{opacity:0; transform:translateY(-10px); transition-delay:2.4s}
+.kui--video.is-playing:hover .kui__head{opacity:1; transform:none; transition-delay:0s}
+.kui--video .kui__foot .media{transition:opacity .7s var(--ease)}
+.kui--video.is-playing .kui__foot .media{opacity:0; transition-delay:2.4s}
+.kui--video.is-playing:hover .kui__foot .media{opacity:1; transition-delay:0s}
+.is-lesson #kui1 .media__src,.is-lesson #video2 .media__src{display:none}
+.bgkui--video p{margin-bottom:.6rem}
 .media__src{font-size:var(--t-xs); opacity:.6; margin-top:.35rem; display:flex; gap:.6rem; align-items:center}
 .media__src button{font-size:inherit}
 .media[data-state="empty"] .media__src{display:none}
@@ -755,6 +774,7 @@ html:not(.is-lesson) .tn__col:not(.is-on)::after{content:attr(data-hint); displa
 .bgkui{padding:1rem 1.1rem; border-radius:var(--r-md); background:rgba(255,255,255,.05); border:1px solid var(--night-line)}
 .bgkui h3{font-size:var(--t-lg)}
 .bgkui p{font-size:var(--t-sm); color:rgba(238,241,234,.65); margin:.2rem 0 .8rem}
+.bgkui--video .media__video{box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .rq2{font-family:var(--font-d); font-weight:800; font-size:clamp(1.6rem, 2.6vw, 2.8rem); line-height:1.15}
 .rq2 small{display:block; font:600 var(--t-sm) var(--font-u); color:var(--brass-2); margin-bottom:.6rem}
 .answer{display:grid; gap:12px}
@@ -1401,7 +1421,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
         <h3 style="margin-top:1.4rem">Ресурстар</h3>
         <ul>
           <li>Оқулық (§23–24), 86-беттегі тарихи карта, кескін-карталар;</li>
-          <li>Махамбеттің «Жұмыр Қылыш», Құрманғазының «Кішкентай» күйі, 2,5 минуттық бейнеролик;</li>
+          <li>Махамбеттің «Жұмыр Қылыш» күйі (бейнежазба), 2,5 минуттық бейнеролик, қорытындыға арналған 2 минуттық бейнеролик;</li>
           <li>Оқушы беті (QR арқылы): үй тапсырмасы тесті, 3-тапсырма, өзін-өзі бағалау және «Түйінді ой»; ою-өрнек пазлдары.</li>
         </ul>
       </div>
@@ -1538,8 +1558,9 @@ html:not(.is-lesson) .ttoast{bottom:24px}
       <div class="stagehead__txt"><h2 class="stagehead__title">Миға шабуыл</h2><p class="stagehead__meta">Сабақтың басы, 6 минут: күй (35 секунд), тақырып пен бейнеролик</p></div>
     </header>
     <div class="slide__body s3a">
-      <div class="kui">
+      <div class="kui kui--video">
         <svg class="kui__map map--dark" id="kuiMap" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+        <div class="kui__screen" id="kuiScreen"></div>
         <canvas class="kui__strings" id="kuiStrings" aria-hidden="true"></canvas>
         <div class="kui__head">
           <div>
@@ -1550,7 +1571,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
           <div class="kui__portraits"><img data-asset="isatai" alt="Исатай Тайманұлы"><img data-asset="makhambet" alt="Махамбет Өтемісұлы"></div>
         </div>
         <div class="kui__foot">
-          <div class="media" id="kui1" data-kind="audio" data-src="media/zhumyr-kylysh.mp3" data-key="kui1" data-limit="35" data-strings="kuiStrings" data-step="1"></div>
+          <div class="media media--custom" id="kui1" data-kind="video" data-src="media/zhumyr-kylysh.mp4" data-poster="media/zhumyr-kylysh.jpg" data-host="#kuiScreen" data-key="kui1v" data-limit="35" data-step="1"></div>
           <div class="ring35" id="ring35"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.9" pathLength="100"/><circle class="fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg><b>35"</b></div>
         </div>
       </div>
@@ -1560,7 +1581,6 @@ html:not(.is-lesson) .ttoast{bottom:24px}
           <li data-step="2">Күйдің екпіні мен ырғағы сізге қандай суретті елестетті — тыныш өмірді ме, әлде шешуші күресті ме? Неліктен?</li>
           <li data-step="3">Күйдің «Жұмыр Қылыш» аталуы нені меңзейді? Қылыш сермеуге адамды не мәжбүр етеді?</li>
           <li data-step="4">ХІХ ғасырдың 30-жылдарында Еділ мен Жайық арасындағы қазақтарды атқа қонуға не итермеледі деп болжайсыз?</li>
-          <li data-step="5">Ендеше, бүгін не туралы сөйлесеміз? Сабақтың тақырыбын болжап көріңдер.</li>
         </ol>
       </div>
     </div>
@@ -1923,10 +1943,10 @@ html:not(.is-lesson) .ttoast{bottom:24px}
     <div class="slide__body s7a">
       <div style="display:flex;flex-direction:column;gap:16px">
         <p class="rq2"><small>Зерттеу сұрағы</small>Исатай Тайманұлы мен Махамбет Өтемісұлы бастаған көтеріліс неліктен жеңіліске ұшырады және оның тарихи маңызы неде?</p>
-        <div class="bgkui">
-          <h3>Құрманғазы, «Кішкентай» күйі</h3>
-          <p>Исатай батырға арналған күй. Қорытынды кезінде бәсең фонда ойнайды.</p>
-          <div class="media" id="kui2" data-kind="audio" data-src="media/kishkentai.mp3" data-key="kui2" data-volume="0.35" data-step="1"></div>
+        <div class="bgkui bgkui--video">
+          <h3>Бейнеролик: 1836–1838 жылдардағы көтеріліс</h3>
+          <p>Қорытынды алдында көтерілістің жолын еске түсіреміз, 2 минут.</p>
+          <div class="media" id="video2" data-kind="video" data-src="media/kotelis-1836-1838.mp4" data-poster="media/kotelis-1836-1838.jpg" data-key="video2" data-step="1"></div>
         </div>
       </div>
       <div class="answer" data-step-group data-step-gap="1500">
@@ -2129,7 +2149,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
       <span><kbd>P</kbd></span><span>Проектор режимі: аспан тереңірек, мәтін қоюырақ, әйнек тығызырақ. Жарық сыныпта немесе ескі проекторда қосыңыз</span>
       <span><kbd>Esc</kbd></span><span>Терезені жабу / сабақ режимінен шығу</span>
     </div>
-    <p class="note" style="margin-top:1.2rem">Аудио мен бейне: сайт папкасындағы <b>media/zhumyr-kylysh.mp3</b>, <b>media/kishkentai.mp3</b>, <b>media/bokey-orda-video.mp4</b> файлдарын өзі табады. Болмаса, сабақ кезінде файлды таңдауға немесе YouTube сілтемесін қоюға болады.</p>
+    <p class="note" style="margin-top:1.2rem">Бейнелер: сайт папкасындағы <b>media/zhumyr-kylysh.mp4</b>, <b>media/bokey-orda-video.mp4</b>, <b>media/kotelis-1836-1838.mp4</b> файлдарын өзі табады. Болмаса, сабақ кезінде файлды таңдауға немесе YouTube сілтемесін қоюға болады.</p>
   </div>
 </div>
 
@@ -3140,7 +3160,7 @@ function label(g, txt, cls, dx, dy, anchor) { return sv('text', { x: dx || 0, y:
   var cam = Camera(s, { slice: true });
   function layout() { cam.set([210, 250, 600, 520]); }
   layout(); addEventListener('resize', layout);
-  hooks.enter.s3a = function () { layout(); Strings.start(); };
+  hooks.enter.s3a = function () { layout(); if (!$('.kui--video')) Strings.start(); };
   hooks.leave.s3a = function () { Strings.stop(); };
 })();
 
@@ -3581,8 +3601,15 @@ function MediaSlot(el) {
     '<button class="btn btn--ghost btn--small" type="button" data-link><svg class="ic"><use href="#i-link"/></svg>Сілтеме қою</button>' +
     '<form class="media__link"><input type="url" placeholder="https://youtu.be/... немесе .mp3/.mp4 сілтемесі"><button class="btn btn--brass btn--small" type="submit">Қосу</button></form></div>' +
     '<div class="media__yt"></div><p class="media__src"><span class="media__name"></span><button class="linkbtn" type="button" data-change>Ауыстыру</button></p>';
-  var m = kind === 'video' ? mk('video', { class: 'media__video', controls: '', playsinline: '', preload: 'metadata' }) : new Audio();
-  if (kind === 'video') el.insertBefore(m, el.firstChild);
+  /* a custom slot draws its own play bar and may put the picture somewhere else in the card (data-host) */
+  var custom = el.classList.contains('media--custom'), host = el.getAttribute('data-host') ? $(el.getAttribute('data-host')) : el;
+  var m = kind === 'video' ? mk('video', { class: 'media__video', playsinline: '', preload: 'metadata' }) : new Audio();
+  if (kind === 'video') {
+    if (!custom) m.controls = true;
+    if (el.getAttribute('data-poster')) m.poster = el.getAttribute('data-poster');
+    (host || el).insertBefore(m, (host || el).firstChild);
+    if (custom) m.addEventListener('click', function () { if (m.paused) doPlay(); else doPause(); });
+  }
   m.preload = 'metadata';
   var play = $('.media__play', el), bar = $('.media__bar', el), bi = $('i', bar), t0 = $('.t0', el), t1 = $('.t1', el);
   var nameEl = $('.media__name', el), yt = $('.media__yt', el), linkForm = $('.media__link', el), linkIn = $('input', linkForm), file = $('input[type=file]', el);
@@ -3615,7 +3642,7 @@ function MediaSlot(el) {
   });
   m.addEventListener('play', function () { el.classList.add('is-playing'); Steps.set(el, true, { silent: true }); if (strings) strings.playing(true, analyser); var k = el.closest('.kui'); if (k) k.classList.add('is-playing'); });
   m.addEventListener('pause', function () { el.classList.remove('is-playing'); if (strings) strings.playing(false); var k = el.closest('.kui'); if (k) k.classList.remove('is-playing'); });
-  m.addEventListener('ended', function () { el.classList.remove('is-playing'); });
+  m.addEventListener('ended', function () { el.classList.remove('is-playing'); var k = el.closest('.kui'); if (k) k.classList.remove('is-playing'); });
   function fadeOut() {
     fading = true; var v0 = m.volume, t = 0;
     var iv = setInterval(function () { t += 50; m.volume = Math.max(0, v0 * (1 - t / 1800)); if (t >= 1800) { clearInterval(iv); m.pause(); m.volume = vol; fading = false; } }, 50);
@@ -4614,7 +4641,7 @@ var World = (function () {
   var cur = fromMood(MOODS(null)), tgt = fromMood(MOODS(null));
   /* scripted moves on top of the flight camera (opening and closing shots): a crane offset and a zoom factor */
   var shotV = { cy: 0, z: 1 }, shotA = { cy: 0, z: 1 }, shotB = { cy: 0, z: 1 }, shotT0 = 0, shotDur = 0, dipA = 1, dipAT = 1, frameFn = null;
-  var grade = 0, stObj = {}, cam = { x: 0, y: 0, z: 1 }, idle = 0, idleT = 0, gust = 0, flash = 0, tau = .9, drift = { x: 0, y: 0, z: 1 }, nudge = 0, used = { x: 0, y: 0, z: 1, t: 0 };
+  var grade = 0, stObj = {}, cam = { x: 0, y: 0, z: 1 }, idle = 0, idleT = 0, gust = 0, flash = 0, tau = .9, drift = { x: 0, y: 0, z: 1 }, nudge = 0, nudgeT = 0, used = { x: 0, y: 0, z: 1, t: 0 };
   /* Жетіқарақшы (Big Dipper) turning around Темірқазық (Polaris) with the lesson clock */
   var DIP = [[0, 0], [.018, -.1], [.15, -.118], [.168, -.02], [.27, .018], [.36, .048], [.47, .01]], dipBuf = new Float32Array(16);
   function dipper(rot) {
@@ -4699,9 +4726,11 @@ var World = (function () {
     var a = ease(dt, tau);
     KEYS.forEach(function (k) { for (var i = 0; i < 3; i++) cur[k][i] += (tgt[k][i] - cur[k][i]) * a; });
     NUMS.forEach(function (k) { cur[k] += (tgt[k] - cur[k]) * a; });
-    idle += ((idleT ? 1 : 0) - idle) * ease(dt, idleT ? 4 : .8);
+    /* the idle wander comes in over seconds and, on the next key press, settles back just as slowly: never a snap */
+    idle += ((idleT ? 1 : 0) - idle) * ease(dt, idleT ? 6 : 3.5);
     gust *= Math.exp(-dt * 1.1); flash *= Math.exp(-dt * 7);
-    nudge *= Math.exp(-dt * .35);
+    /* a step push glides in and out instead of jumping */
+    nudgeT *= Math.exp(-dt * .5); nudge += (nudgeT - nudge) * ease(dt, .45);
     if (shotDur) {
       var u = Math.min(1, (now - shotT0) / shotDur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       shotV.cy = shotA.cy + (shotB.cy - shotA.cy) * e; shotV.z = shotA.z + (shotB.z - shotA.z) * e;
@@ -4712,9 +4741,9 @@ var World = (function () {
     if (now - mouse.seen > 2500) mouse.ta = 0;
     mouse.a += (mouse.ta - mouse.a) * ease(dt, .6);
     var s = now / 1000;
-    drift.x = Math.sin(s * .045) * .32 * idle + mouse.x * .05;
-    drift.y = Math.sin(s * .031 + 1) * .02 * idle - mouse.y * .02;
-    drift.z = 1 + Math.sin(s * .027) * .06 * idle;
+    drift.x = Math.sin(s * .045) * .16 * idle + mouse.x * .05;
+    drift.y = Math.sin(s * .031 + 1) * .014 * idle - mouse.y * .02;
+    drift.z = 1 + Math.sin(s * .027) * .035 * idle;
   }
   function draw(now) {
     var s = (now - t0) / 1000, aspect = cv.width / cv.height;
@@ -4800,7 +4829,7 @@ var World = (function () {
     onFrame: function (fn) { frameFn = fn || null; },
     setCam: function (x, y, z) { cam.x = x; cam.y = y; cam.z = z; fastUntil = performance.now() + 600; },
     cam: function () { return cam; },
-    nudge: function (dx) { nudge += dx; fastUntil = performance.now() + 1500; },
+    nudge: function (dx) { nudgeT = Math.min(.03, nudgeT + dx); fastUntil = performance.now() + 2500; },
     gust: function () { gust = 1.6; fastUntil = performance.now() + 2500; },
     flash: function (v) { flash = Math.max(flash, v || 1); fastUntil = performance.now() + 1200; },
     idle: function (on) { idleT = on ? 1 : 0; },
@@ -4934,13 +4963,16 @@ var Life = (function () {
     return true;
   }
   function drawEagle(st, dt, t) {
-    if (!eagle) eagle = { a: Math.random() * 6, cx: W * (.3 + Math.random() * .4), cy: H * .2, r: W * .16, flap: 0 };
+    if (!eagle) eagle = { a: Math.random() * 6, cx: W * (.3 + Math.random() * .4), cy: H * .2, r: W * .16, flap: 0, al: 0, leave: false };
+    eagle.al = eagle.leave ? eagle.al - dt / 1.6 : Math.min(1, eagle.al + dt / 1.4);
+    if (eagle.leave) { eagle.cy -= dt * H * .07; eagle.flap = Math.max(eagle.flap, .4); }
+    if (eagle.al <= 0 && eagle.leave) { eagle = null; return false; }
     eagle.a += dt * .12; eagle.flap = Math.max(0, eagle.flap - dt);
     if (Math.random() < dt * .08) eagle.flap = 1.2;
     var x = eagle.cx + Math.cos(eagle.a) * eagle.r, y = eagle.cy + Math.sin(eagle.a) * eagle.r * .22, s = (H / 900) * 16 * (1 + Math.sin(eagle.a) * .15);
     var wing = eagle.flap > 0 ? Math.sin(t * 9) * .5 : .12 + Math.sin(t * .8) * .05;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.cos(eagle.a) * .12);
-    ctx.fillStyle = col(st, st.night > .5 ? .8 : .55);
+    ctx.globalAlpha = eagle.al; ctx.fillStyle = col(st, st.night > .5 ? .8 : .55);
     eagleShape(wing);
     ctx.restore();
     return true;
@@ -5012,7 +5044,8 @@ var Life = (function () {
       if (!riders && t > nextRide) { startRide(want.indexOf('riders') < 0); nextRide = t + (st.idle > .5 ? 6 : 14) + Math.random() * 8; }
     }
     if (drawRiders(st, dt)) drew = true;
-    if (want.indexOf('eagle') >= 0) { if (drawEagle(st, dt, t)) drew = true; } else eagle = null;
+    if (want.indexOf('eagle') >= 0) { if (eagle) eagle.leave = false; if (drawEagle(st, dt, t)) drew = true; }
+    else if (eagle) { eagle.leave = true; if (drawEagle(st, dt, t)) drew = true; }
     if ((want.indexOf('tumble') >= 0 || tumbles.length) && drawTumbles(st, dt, t)) drew = true;
     if (want.indexOf('lightning') >= 0 && drawBolt(st, t)) drew = true;
     dirty = drew;
@@ -5021,7 +5054,8 @@ var Life = (function () {
   return {
     set: function (list) {
       var had = want.join(); want = list || [];
-      if (had !== want.join()) { if (want.indexOf('riders') < 0 && want.indexOf('riders-far') < 0) riders = null; nextRide = performance.now() / 1000 + 1.5; nextTumble = performance.now() / 1000 + 1.5; nextBolt = performance.now() / 1000 + 2.5; }
+      /* riders already on screen finish their ride, the eagle climbs away: nothing on the steppe blinks out on a slide change */
+      if (had !== want.join()) { if (!riders) nextRide = performance.now() / 1000 + 1.5; nextTumble = performance.now() / 1000 + 1.5; nextBolt = performance.now() / 1000 + 2.5; }
     },
     start: function () { if (!cv) return; size(); on = true; if (!raf) raf = requestAnimationFrame(loop); },
     stop: function () { on = false; dirty = false; if (ctx) ctx.clearRect(0, 0, W, H); },
@@ -5039,7 +5073,7 @@ var Life = (function () {
 /* ------------------------------------------------------- foreground: what floats between the viewer and the panels */
 var FX = (function () {
   var cv = $('#fx'), ctx = cv && cv.getContext('2d'), W = 0, H = 0, raf = 0, on = false, last = 0, dirty = false, paused = false;
-  var kind = 'dust', amb = [], bursts = [], storm = null, flashA = 0, sprites = {};
+  var kind = 'dust', amb = [], la = 1, old = null, bursts = [], storm = null, flashA = 0, sprites = {};
   /* grains are drawn as tiny squares, batched by brightness: a few fill() calls a frame instead of thousands of drawImage() */
   var NB = 8, BX = [], BY = [], BS = [], BN = new Int32Array(NB);
   for (var bi = 0; bi < NB; bi++) { BX.push(new Float32Array(1800)); BY.push(new Float32Array(1800)); BS.push(new Float32Array(1800)); }
@@ -5070,8 +5104,8 @@ var FX = (function () {
   function newP(big) {
     return { x: Math.random() * W, y: Math.random() * H, z: big ? .2 + Math.random() * .3 : .5 + Math.random() * .5, big: big, ph: Math.random() * 6.28, s: Math.random(), v: .5 + Math.random() };
   }
-  function drawAmb(dt, t, wind) {
-    var K = KINDS[kind]; if (!K || !amb.length) return false;
+  function drawAmb(dt, t, wind, kd, amb, A) {
+    var K = KINDS[kd]; if (!K || !amb.length || A <= .01) return false;
     var i, p;
     if (K.rain || K.streak) {
       /* streaks: move them all, then draw in two brightness levels, one path each */
@@ -5083,7 +5117,7 @@ var FX = (function () {
       var dx = K.rain ? 6 + wind * 4 : 0;
       ctx.strokeStyle = 'rgb(' + K.rgb + ')'; ctx.lineWidth = K.rain ? 1.1 : 1;
       for (var lvl = 0; lvl < 2; lvl++) {
-        ctx.globalAlpha = K.rain ? (lvl ? .24 : .13) : (lvl ? .3 : .15);
+        ctx.globalAlpha = (K.rain ? (lvl ? .24 : .13) : (lvl ? .3 : .15)) * A;
         ctx.beginPath();
         for (i = 0; i < amb.length; i++) {
           p = amb[i]; if (p.big || (p.s > .5 ? 1 : 0) !== lvl) continue;
@@ -5100,7 +5134,7 @@ var FX = (function () {
       if (K.fog && p.big) {
         p.x += (8 + p.v * 10) * dt; if (p.x > W + 400) p.x = -400;
         var rf = 260 + p.s * 300, yy = H * .62 + p.s * H * .3;
-        ctx.globalAlpha = .07 + .04 * Math.sin(t * .2 + p.ph);
+        ctx.globalAlpha = (.07 + .04 * Math.sin(t * .2 + p.ph)) * A;
         ctx.drawImage(sprite('soft', K.rgb), p.x - rf, yy - rf * .45, rf * 2, rf * .9); continue;
       }
       if (K.rise && !p.big) { p.y -= (24 + p.v * 30) * dt; p.x += Math.sin(t * 1.3 + p.ph) * 14 * dt + wind * 6 * dt; if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; } }
@@ -5110,7 +5144,7 @@ var FX = (function () {
       var r, a;
       if (p.big) { r = 40 + p.s * 90; a = (K.mode === 'lighter' ? .1 : .07) * (.6 + .4 * Math.sin(t * .5 + p.ph)); }
       else { r = (K.wander ? 6 : K.rise ? 4.5 : 3) * p.z + 1; a = K.wander ? (.35 + .65 * Math.max(0, Math.sin(t * 1.7 + p.ph * 5))) : K.rise ? (.5 + .5 * Math.sin(t * 9 + p.ph * 7)) * .8 : .35 + .25 * p.s; }
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = a * A;
       ctx.drawImage(sprite('soft', K.rgb, !p.big), p.x - r, p.y - r, r * 2, r * 2);
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -5194,11 +5228,13 @@ var FX = (function () {
     if (!on || paused || document.hidden) return;
     var busy = bursts.length || storm || flashA > .01;
     if (!busy && last && now - last < 31) return;
-    if (!busy && !amb.length) { if (dirty) { ctx.clearRect(0, 0, W, H); dirty = false; } last = now; return; }
+    if (!busy && !amb.length && !old) { if (dirty) { ctx.clearRect(0, 0, W, H); dirty = false; } last = now; return; }
     var dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
     var t = now / 1000, wind = World.state().wind || .7;
     ctx.clearRect(0, 0, W, H);
-    drawAmb(dt, t, wind);
+    la = Math.min(1, la + dt / 1.4);
+    if (old) { old.a -= dt / 1.2; if (old.a <= 0) old = null; else drawAmb(dt, t, wind, old.kind, old.amb, old.a); }
+    drawAmb(dt, t, wind, kind, amb, la);
     drawStorm(dt);
     if (bursts.length) drawBursts(dt);
     if (flashA > .01) { ctx.fillStyle = 'rgba(240,246,255,' + flashA + ')'; ctx.fillRect(0, 0, W, H); flashA *= Math.exp(-dt * 9); }
@@ -5229,9 +5265,13 @@ var FX = (function () {
   function trim(pts, max) { if (pts.length <= max) return pts; var k = pts.length / max, o = []; for (var i = 0; i < max; i++) o.push(pts[Math.floor(i * k)]); return o; }
   return {
     start: function () { if (!cv) return; size(); on = true; if (!raf) raf = requestAnimationFrame(loop); },
-    stop: function () { on = false; dirty = false; if (ctx) ctx.clearRect(0, 0, W, H); bursts = []; storm = null; },
+    stop: function () { on = false; dirty = false; if (ctx) ctx.clearRect(0, 0, W, H); bursts = []; storm = null; old = null; la = 1; },
     pause: function (v) { paused = !!v; if (!v) last = 0; },
-    mood: function (k) { if (k !== kind) { kind = k || 'none'; seed(); } },
+    mood: function (k) {
+      k = k || 'none'; if (k === kind) return;
+      if (on && amb.length) old = { kind: kind, amb: amb, a: la };
+      kind = k; seed(); la = on ? 0 : 1;
+    },
     burst: function (x, y, o) {
       o = o || {}; var n = o.n || 24, p = [];
       for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, v = (o.v || 160) * (.3 + Math.random()); p.push({ x: x, y: y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v + (o.vy || 0), r: (o.r || 3) * (.5 + Math.random()), a: .6 + Math.random() * .4, ph: Math.random() * 6 }); }
@@ -5831,7 +5871,7 @@ var Cine = (function () {
   /* every revealed step: a small push of the camera and a few sparks */
   document.addEventListener('step:on', function (e) {
     if (!on || !deck.lesson || (e.detail && e.detail.silent)) return;
-    World.nudge(.035);
+    World.nudge(.014);
     var r = e.target.getBoundingClientRect && e.target.getBoundingClientRect();
     if (r && r.width) FX.burst(r.left + 8, r.top + r.height / 2, { n: 10, rgb: '217,182,106', v: 70, g: 40, r: 1.8, dur: .7 });
   }, true);
@@ -5898,7 +5938,7 @@ function init() {
   var A = window.__ASSETS || {};
   $$('img[data-asset]').forEach(function (img) { if (A[img.getAttribute('data-asset')]) img.src = A[img.getAttribute('data-asset')]; });
   $$('.ptimer').forEach(PhaseTimer);
-  $$('#kui1, #kui2, #video1').forEach(function (e) { var s = MediaSlot(e); if (e.id === 'kui1') s.attach(Strings); });
+  $$('#kui1, #video1, #video2').forEach(function (e) { MediaSlot(e); });
   var reveal = function () { root.classList.remove('is-loading'); setTimeout(function () { if (window.__playHero) window.__playHero(); }, 150); };
   var fl = [];
   try { if (document.fonts && document.fonts.load) fl = [document.fonts.load('800 40px Alegreya', 'Бөкей'), document.fonts.load('400 16px "Golos Text"', 'Бөкей Ордасы'), document.fonts.load('400 40px Hurricane', 'sheinorshin')]; } catch (e) {}
