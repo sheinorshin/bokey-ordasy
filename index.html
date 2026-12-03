@@ -470,7 +470,7 @@ ul,ol{margin:0; padding:0}
 @media (max-width:560px){.kui__portraits{display:none} .kui__foot{flex-wrap:wrap}}
 
 /* ---------- stage 3b: topic ---------- */
-.s3b{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(18px,2.6vw,48px); align-items:start}
+.s3b{display:grid; grid-template-columns:minmax(0,1fr); max-width:min(100%, 76rem); align-items:start}
 .topic{position:relative; padding:clamp(18px,2.2vw,32px); border-radius:var(--r-lg); background:var(--night); color:var(--felt); overflow:hidden}
 .topic__label{font-size:var(--t-sm); color:var(--brass-2); font-weight:600}
 .topic__text{margin-top:.5rem; font-size:clamp(1.8rem, 3.2vw, 3.3rem); font-weight:900; line-height:1.05; min-height:2.1em}
@@ -1421,7 +1421,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
         <h3 style="margin-top:1.4rem">Ресурстар</h3>
         <ul>
           <li>Оқулық (§23–24), 86-беттегі тарихи карта, кескін-карталар;</li>
-          <li>Махамбеттің «Жұмыр Қылыш» күйі (бейнежазба), 2,5 минуттық бейнеролик, қорытындыға арналған 2 минуттық бейнеролик;</li>
+          <li>Махамбеттің «Жұмыр Қылыш» күйі (бейнежазба), қорытындыға арналған 2 минуттық бейнеролик;</li>
           <li>Оқушы беті (QR арқылы): үй тапсырмасы тесті, 3-тапсырма, өзін-өзі бағалау және «Түйінді ой»; ою-өрнек пазлдары.</li>
         </ul>
       </div>
@@ -1555,7 +1555,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
   <div class="slide__inner">
     <header class="stagehead">
       <span class="stagehead__num">3</span>
-      <div class="stagehead__txt"><h2 class="stagehead__title">Миға шабуыл</h2><p class="stagehead__meta">Сабақтың басы, 6 минут: күй (35 секунд), тақырып пен бейнеролик</p></div>
+      <div class="stagehead__txt"><h2 class="stagehead__title">Миға шабуыл</h2><p class="stagehead__meta">Сабақтың басы, 6 минут: күй (35 секунд), тақырып пен мақсат</p></div>
     </header>
     <div class="slide__body s3a">
       <div class="kui kui--video">
@@ -1591,7 +1591,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
   <div class="slide__inner">
     <header class="slidehead">
       <span class="slidehead__num">3</span>
-      <div><p class="slidehead__kick">Миға шабуыл</p><h2 class="slidehead__title">Тақырып, мақсат және бейнеролик</h2></div>
+      <div><p class="slidehead__kick">Миға шабуыл</p><h2 class="slidehead__title">Тақырып және мақсат</h2></div>
     </header>
     <div class="slide__body s3b">
       <div data-step-group data-step-gap="1100">
@@ -1601,18 +1601,11 @@ html:not(.is-lesson) .ttoast{bottom:24px}
           <h3 class="topic__text" id="topicText">Бөкей Ордасы қазақтарының 1836–1838 жылдардағы көтерілісі</h3>
           <button class="btn btn--brass btn--small topic__btn" type="button">Тақырыпты ашу</button>
         </div>
-        <div class="rq" data-step="2"><p class="rq__label">Зерттеу сұрағы</p><p class="rq__text">Исатай Тайманұлы мен Махамбет Өтемісұлы бастаған көтеріліс неліктен жеңіліске ұшырады және оның тарихи маңызы неде?</p></div>
+        <div class="rq" data-step="2"><p class="rq__label">Зерттеу сұрағы</p><p class="rq__text">Исатай Тайманұлы мен Махамбет Өтемісұлын қандай ортақ идея біріктіреді?</p></div>
         <ul class="goals" data-step="3">
           <li><b>7.3.1.5</b><span>Халықтың отаршылдыққа қарсы ұлт-азаттық күресінің себеп-салдарын анықтау</span></li>
           <li><b>7.3.1.6</b><span>Ұлт-азаттық көтеріліс басшыларының рөліне баға беру</span></li>
         </ul>
-      </div>
-      <div class="vid" data-step-group data-step-gap="900">
-        <div class="vid__frame">
-          <h3>Бейнеролик: «1836–1838 жж. Бөкей Ордасындағы көтеріліс», 2,5 минут</h3>
-          <div class="media media--video" id="video1" data-kind="video" data-src="media/bokey-orda-video.mp4" data-key="video1" data-step="4"></div>
-        </div>
-        <p class="discuss" data-step="5">Талқылау сұрағы: <b>Көтеріліс неліктен дәл Бөкей хандығында бұрқ етті?</b></p>
       </div>
     </div>
   </div>
@@ -2149,7 +2142,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
       <span><kbd>P</kbd></span><span>Проектор режимі: аспан тереңірек, мәтін қоюырақ, әйнек тығызырақ. Жарық сыныпта немесе ескі проекторда қосыңыз</span>
       <span><kbd>Esc</kbd></span><span>Терезені жабу / сабақ режимінен шығу</span>
     </div>
-    <p class="note" style="margin-top:1.2rem">Бейнелер: сайт папкасындағы <b>media/zhumyr-kylysh.mp4</b>, <b>media/bokey-orda-video.mp4</b>, <b>media/kotelis-1836-1838.mp4</b> файлдарын өзі табады. Болмаса, сабақ кезінде файлды таңдауға немесе YouTube сілтемесін қоюға болады.</p>
+    <p class="note" style="margin-top:1.2rem">Бейнелер: сайт папкасындағы <b>media/zhumyr-kylysh.mp4</b> мен <b>media/kotelis-1836-1838.mp4</b> файлдарын өзі табады. Болмаса, сабақ кезінде файлды таңдауға немесе YouTube сілтемесін қоюға болады.</p>
   </div>
 </div>
 
@@ -3746,7 +3739,7 @@ var Strings = (function () {
   }
   box.addEventListener('step:on', decode);
   $('.topic__btn', box).addEventListener('click', function (e) { e.stopPropagation(); Steps.set(box, true, { via: 'click' }); });
-  ['.rq', '.goals', '.discuss'].forEach(function (sel) { var e = $('.s3b ' + sel); if (e) e.addEventListener('click', function () { Steps.set(e, !Steps.on(e)); }); });
+  ['.rq', '.goals'].forEach(function (sel) { var e = $('.s3b ' + sel); if (e) e.addEventListener('click', function () { Steps.set(e, !Steps.on(e)); }); });
 })();
 
 /* ======================================================= STAGE 4d: cluster */
@@ -5938,7 +5931,7 @@ function init() {
   var A = window.__ASSETS || {};
   $$('img[data-asset]').forEach(function (img) { if (A[img.getAttribute('data-asset')]) img.src = A[img.getAttribute('data-asset')]; });
   $$('.ptimer').forEach(PhaseTimer);
-  $$('#kui1, #video1, #video2').forEach(function (e) { MediaSlot(e); });
+  $$('#kui1, #video2').forEach(function (e) { MediaSlot(e); });
   var reveal = function () { root.classList.remove('is-loading'); setTimeout(function () { if (window.__playHero) window.__playHero(); }, 150); };
   var fl = [];
   try { if (document.fonts && document.fonts.load) fl = [document.fonts.load('800 40px Alegreya', 'Бөкей'), document.fonts.load('400 16px "Golos Text"', 'Бөкей Ордасы'), document.fonts.load('400 40px Hurricane', 'sheinorshin')]; } catch (e) {}
