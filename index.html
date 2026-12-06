@@ -441,8 +441,8 @@ ul,ol{margin:0; padding:0}
 .media[data-state="empty"] .media__src{display:none}
 
 /* ---------- stage 3a: kui ---------- */
-.s3a{position:relative; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(18px,2.6vw,48px); align-items:center}
-.kui{position:relative; border-radius:var(--r-lg); overflow:hidden; background:radial-gradient(120% 90% at 30% 20%, #18402F 0%, #0F2A1F 55%, #0A1B14 100%); border:1px solid var(--night-line); min-height:clamp(320px, 52vh, 600px); display:flex; flex-direction:column; justify-content:space-between; padding:clamp(18px,2vw,30px)}
+.s3a{position:relative; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr); gap:clamp(18px,2.6vw,48px); align-items:center}
+.kui{position:relative; border-radius:var(--r-lg); overflow:hidden; background:radial-gradient(120% 90% at 30% 20%, #18402F 0%, #0F2A1F 55%, #0A1B14 100%); border:1px solid var(--night-line); min-height:clamp(340px, 62vh, 720px); display:flex; flex-direction:column; justify-content:space-between; padding:clamp(18px,2vw,30px)}
 .kui__map{position:absolute; inset:0; width:100%; height:100%; opacity:.55}
 .kui__strings{position:absolute; left:0; right:0; top:52%; height:26%; width:100%; pointer-events:none}
 .kui__head{position:relative; display:flex; justify-content:space-between; gap:1rem; align-items:flex-start}
@@ -650,6 +650,19 @@ ul,ol{margin:0; padding:0}
 .ev .think{margin-top:.8rem}
 .ev.swap{animation:evswap .55s var(--ease)}
 @keyframes evswap{from{opacity:0; transform:translateY(10px)}}
+/* А-бөлім: one card per team; ticked when the team has answered and the map has played its event */
+.mteams{display:flex; flex-direction:column; gap:8px}
+.mteams__h{font:700 var(--t-sm)/1.3 var(--font-u); color:var(--pine-700)}
+.mteam{position:relative; display:flex; gap:12px; align-items:center; text-align:left; padding:10px 14px 10px 12px; border-radius:var(--r-md); background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--g); cursor:pointer; color:inherit; font:inherit; transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .45s var(--ease)}
+.mteam:hover{transform:translateY(-1px); box-shadow:0 6px 18px rgba(20,38,30,.1)}
+.mteam__orn{width:2.6rem; height:2.6rem; flex:none; color:var(--g); --ow:.6px}
+.mteam__txt{display:flex; flex-direction:column; gap:2px; font-size:var(--t-sm); line-height:1.4; color:var(--ink-2)}
+.mteam__txt b{color:var(--g); font-size:var(--t-base)}
+.mteam__ok{position:absolute; right:8px; top:8px; width:28px; height:28px; border-radius:50%; background:var(--g); color:#fff; display:grid; place-items:center; transform:scale(0); opacity:0; box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.mteam__ok .ic{width:16px; height:16px}
+.mteam.is-done{background:color-mix(in srgb, var(--g) 11%, var(--paper)); animation:mteamPop .6s cubic-bezier(.2,1.4,.4,1)}
+.mteam.is-done .mteam__ok{transform:scale(1); opacity:1; transition:transform .5s .15s cubic-bezier(.2,1.6,.4,1), opacity .3s .15s}
+@keyframes mteamPop{35%{transform:scale(1.035)}}
 .mtask{padding:12px 16px; border-radius:var(--r-md); background:var(--pine-50); border:1px solid var(--pine-100); font-size:var(--t-sm); line-height:1.5}
 .mtask summary{cursor:pointer; font-weight:700; color:var(--pine-700)}
 .mtask ul{margin-top:.4rem; padding-left:1.1rem}
@@ -767,14 +780,17 @@ html:not(.is-lesson) .tn__col:not(.is-on)::after{content:attr(data-hint); displa
 @keyframes itemin{from{transform:translateX(-10px)}}
 .shelfline{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:.8rem 1rem; border-radius:var(--r-md); border:1.5px dashed var(--pine-200)}
 .shelfline b{font-family:var(--font-d); font-size:var(--t-lg); color:var(--pine); margin-right:.4rem}
+.shelfline__btn{display:inline-flex; align-items:center; gap:.45rem; margin-right:.4rem; padding:.32rem .9rem .32rem .75rem; border-radius:999px; border:1.5px solid var(--pine-200); background:var(--paper); color:var(--pine); font:800 var(--t-lg)/1.2 var(--font-d); cursor:pointer; transition:background .2s, border-color .2s, transform .2s}
+.shelfline__btn:hover{background:var(--pine-50); border-color:var(--pine); transform:translateY(-1px)}
+.shelfline__btn .ic{width:1.05em; height:1.05em}
 @media (max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- 7a ---------- */
-.s7a{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:clamp(18px,2.6vw,48px); align-items:start}
+.s7a{display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:clamp(18px,2.6vw,48px); align-items:start}
 .bgkui{padding:1rem 1.1rem; border-radius:var(--r-md); background:rgba(255,255,255,.05); border:1px solid var(--night-line)}
 .bgkui h3{font-size:var(--t-lg)}
 .bgkui p{font-size:var(--t-sm); color:rgba(238,241,234,.65); margin:.2rem 0 .8rem}
-.bgkui--video .media__video{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.bgkui--video .media__video{box-shadow:0 10px 30px rgba(0,0,0,.35); aspect-ratio:3/2; width:min(100%, calc(81vh - 141px)); height:auto; margin-inline:auto; background:#000}
 .rq2{font-family:var(--font-d); font-weight:800; font-size:clamp(1.6rem, 2.6vw, 2.8rem); line-height:1.15}
 .rq2 small{display:block; font:600 var(--t-sm) var(--font-u); color:var(--brass-2); margin-bottom:.6rem}
 .answer{display:grid; gap:12px}
@@ -1380,7 +1396,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
         <h2 class="plan__title" id="planTitle">Сабақ жоспары</h2>
         <div class="plan__rq">
           <p>Зерттеу сұрағы</p>
-          <p>Исатай Тайманұлы мен Махамбет Өтемісұлы бастаған көтеріліс неліктен жеңіліске ұшырады және оның тарихи маңызы неде?</p>
+          <p>Исатай Тайманұлы мен Махамбет Өтемісұлын қандай ортақ идея біріктіреді?</p>
           <svg aria-hidden="true"><use href="#o-koshkar"/></svg>
         </div>
       </div>
@@ -1717,7 +1733,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
         <span class="doc__label">Тарихи құжат</span>
         <blockquote>«Біздің өтініштеріміз бен шағымдарымызға ешкім де құлақ аспайды. Біздің мал-мүлкімізді талан-таражға салып, тонап кетеді. Сөйтіп, біз император тақсырдың қол астына адал ниетпен берілгендігіміз жөнінде ант қабылдаған бола тұрсақ та, күн сайын қорқынышты үрей кешеміз».</blockquote>
         <figcaption>Исатай Тайманұлының Орынбор генерал-губернаторы В.А. Перовскийге жолдаған өтініш-шағымынан</figcaption>
-        <p class="think"><b>Ойлан!</b> Балқы бидің іс-әрекетіне Исатайдың берген жауабы орынды ма? Сөзіңді дәлелде.</p>
+        <p class="think">Осы дерек Бөкей Ордасындағы халықтың құқықтық және экономикалық жағдайын қалай сипаттайды?</p>
       </figure>
     </div>
   </div>
@@ -1758,7 +1774,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
   <div class="slide__inner">
     <header class="stagehead">
       <span class="stagehead__num">5</span>
-      <div class="stagehead__txt"><h2 class="stagehead__title">2-тапсырма. «Тарихи навигатор: Карта сөйлейді»</h2><p class="stagehead__meta">Жұптық жұмыс, 9 минут, 7 жұп. Оқулықтың 86-бетіндегі карта және кескін-карталар.</p></div>
+      <div class="stagehead__txt"><h2 class="stagehead__title">2-тапсырма. «Тарихи навигатор: Карта сөйлейді»</h2><p class="stagehead__meta">Топтық жұмыс, 9 минут, 3 топ. Оқулықтың 86-бетіндегі карта және кескін-карталар.</p></div>
     </header>
     <div class="slide__body s5a">
       <div class="mapbox">
@@ -1787,16 +1803,12 @@ html:not(.is-lesson) .ttoast{bottom:24px}
           <div class="mquiz__msg" aria-live="polite">Тізімнен тапсырманы таңдап, картаны басыңыз.</div>
           <div class="mquiz__score"><span>Дұрыс: <b class="mquiz__n">0</b> / 4</span><button class="linkbtn" data-quiz-reset>Қайта бастау</button></div>
         </div>
-        <details class="mtask">
-          <summary>А-бөлім: жұптарға тапсырма</summary>
-          <ul>
-            <li>Кескін-картаға Бөкей Ордасының аумағын белгілеңдер.</li>
-            <li>Хан ордасы: 1837 ж. қазандағы қоршау.</li>
-            <li>Тастөбе шайқасы: 1837 ж. 15 қараша.</li>
-            <li>Қиыл мен Ақбұлақ өзендері бойындағы шешуші шайқас: 1838 ж. шілде.</li>
-            <li>2–3 жұп тақтадағы картадан шайқас барысын түсіндіреді.</li>
-          </ul>
-        </details>
+        <section class="mteams" aria-label="А-бөлім: топтарға тапсырма">
+          <h3 class="mteams__h">А-бөлім: топтарға тапсырма</h3>
+          <button type="button" class="mteam g-naryn" data-step="1" data-ev="4"><svg class="mteam__orn" aria-hidden="true"><use href="#o-tuie"/></svg><span class="mteam__txt"><b>«Нарын» тобы</b><span>Көтерілісшілердің Хан ордасын қоршауға алуын сипаттап, орнын картадан белгілейді.</span></span><span class="mteam__ok" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></button>
+          <button type="button" class="mteam g-tastobe" data-step="2" data-ev="5"><svg class="mteam__orn" aria-hidden="true"><use href="#o-koshkar"/></svg><span class="mteam__txt"><b>«Тастөбе» тобы</b><span>Тастөбе шайқасының орнын картадан белгілеп, шайқас туралы деректерді түсіндіреді.</span></span><span class="mteam__ok" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></button>
+          <button type="button" class="mteam g-akbulak" data-step="3" data-ev="8"><svg class="mteam__orn" aria-hidden="true"><use href="#o-tolkyn"/></svg><span class="mteam__txt"><b>«Ақбұлақ» тобы</b><span>Ақбұлақ шайқасының орнын картадан белгілеп, шайқастың нәтижесін сипаттайды.</span></span><span class="mteam__ok" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></button>
+        </section>
       </aside>
     </div>
   </div>
@@ -1921,7 +1933,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
           </ul>
         </section>
       </div>
-      <div class="shelfline"><b>Көмекші сөре</b><span class="chip">ұйымдастыру</span><span class="chip">бағдарлама</span><span class="chip">шашыраңқы</span><span class="chip">зеңбірек</span><span class="chip">екі майдан</span><span class="chip">қуғын</span><span class="chip">тәркілеу</span><span class="chip">Сібірге жер аудару</span><span class="chip">салық жеңілдеді</span><span class="chip">ұлт-азаттық</span><span class="chip">отаршылдық</span><span class="chip">ерлік</span><span class="chip">ұрпақ жады</span></div>
+      <div class="shelfline"><button type="button" class="shelfline__btn" data-act="shelf" aria-label="Көмекші сөрені ашу (S)"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Көмекші сөре</button><span class="chip">ұйымдастыру</span><span class="chip">бағдарлама</span><span class="chip">шашыраңқы</span><span class="chip">зеңбірек</span><span class="chip">екі майдан</span><span class="chip">қуғын</span><span class="chip">тәркілеу</span><span class="chip">Сібірге жер аудару</span><span class="chip">салық жеңілдеді</span><span class="chip">ұлт-азаттық</span><span class="chip">отаршылдық</span><span class="chip">ерлік</span><span class="chip">ұрпақ жады</span></div>
     </div>
   </div>
 </section>
@@ -1935,11 +1947,11 @@ html:not(.is-lesson) .ttoast{bottom:24px}
     </header>
     <div class="slide__body s7a">
       <div style="display:flex;flex-direction:column;gap:16px">
-        <p class="rq2"><small>Зерттеу сұрағы</small>Исатай Тайманұлы мен Махамбет Өтемісұлы бастаған көтеріліс неліктен жеңіліске ұшырады және оның тарихи маңызы неде?</p>
+        <p class="rq2"><small>Зерттеу сұрағы</small>Исатай Тайманұлы мен Махамбет Өтемісұлын қандай ортақ идея біріктіреді?</p>
         <div class="bgkui bgkui--video">
-          <h3>Бейнеролик: 1836–1838 жылдардағы көтеріліс</h3>
-          <p>Қорытынды алдында көтерілістің жолын еске түсіреміз, 2 минут.</p>
-          <div class="media" id="video2" data-kind="video" data-src="media/kotelis-1836-1838.mp4" data-poster="media/kotelis-1836-1838.jpg" data-key="video2" data-step="1"></div>
+          <h3>Бейнеролик: 1836–1838 жылдардағы Бөкей Ордасындағы қазақтардың көтерілісі</h3>
+          <p>Қорытынды алдында көтерілістің жолын еске түсіреміз, 2,5 минут.</p>
+          <div class="media" id="video2" data-kind="video" data-src="media/bokey-orda-kotelis.mp4" data-poster="media/bokey-orda-kotelis.jpg" data-key="video3" data-step="1"></div>
         </div>
       </div>
       <div class="answer" data-step-group data-step-gap="1500">
@@ -2142,7 +2154,7 @@ html:not(.is-lesson) .ttoast{bottom:24px}
       <span><kbd>P</kbd></span><span>Проектор режимі: аспан тереңірек, мәтін қоюырақ, әйнек тығызырақ. Жарық сыныпта немесе ескі проекторда қосыңыз</span>
       <span><kbd>Esc</kbd></span><span>Терезені жабу / сабақ режимінен шығу</span>
     </div>
-    <p class="note" style="margin-top:1.2rem">Бейнелер: сайт папкасындағы <b>media/zhumyr-kylysh.mp4</b> мен <b>media/kotelis-1836-1838.mp4</b> файлдарын өзі табады. Болмаса, сабақ кезінде файлды таңдауға немесе YouTube сілтемесін қоюға болады.</p>
+    <p class="note" style="margin-top:1.2rem">Бейнелер: сайт папкасындағы <b>media/zhumyr-kylysh.mp4</b> мен <b>media/bokey-orda-kotelis.mp4</b> файлдарын өзі табады. Болмаса, сабақ кезінде файлды таңдауға немесе YouTube сілтемесін қоюға болады.</p>
   </div>
 </div>
 
@@ -3160,32 +3172,23 @@ function label(g, txt, cls, dx, dy, anchor) { return sv('text', { x: dx || 0, y:
 /* ======================================================= LESSON MAP */
 var EVENTS = [
   { btn: 'Аумақ', date: 'Ішкі Орда', title: 'Еділ мен Жайық аралығы', box: [215, 225, 560, 590],
-    text: 'Бөкей Ордасы (Ішкі Орда) 1801 жылы Еділ мен Жайық аралығында құрылды. Көтеріліс кезінде оны <b>Жәңгір хан</b> басқарды. Ішкі Ордадағы <b>20 мыңға жуық отбасы</b> жер тапшылығынан зардап шекті.',
-    think: 'Есіңе түсір! Кіші жүз қазақтары қандай көтерілістерге белсене қатысты? Картадан Ішкі Орданың жерін көрсет.' },
+    text: 'Бөкей Ордасы (Ішкі Орда) 1801 жылы Еділ мен Жайық аралығында құрылды. Көтеріліс кезінде оны <b>Жәңгір хан</b> басқарды. Ішкі Ордадағы <b>20 мыңға жуық отбасы</b> жер тапшылығынан зардап шекті.' },
   { btn: '1836, ақпан', date: '1836 жыл, ақпан', title: 'Ханға қарсы ашық наразылық', box: [235, 330, 440, 330],
-    text: 'Көтерілісшілер Жәңгір ханға қарсы ашықтан-ашық шабуылға шықты. Исатай ханның шақыруына барудан үзілді-кесілді бас тартып, өзіне қарасты ауылдарды көшіріп алды. Халық қалың жиналған <b>Толыбай шатқалында</b> ол ханға өтінішін тапсырды, хан мәселелерді шешуге уәде берді.',
-    think: 'Жәңгір хан берген уәдесінде тұрды деп ойлайсыңдар ма?' },
+    text: 'Көтерілісшілер Жәңгір ханға қарсы ашықтан-ашық шабуылға шықты. Исатай ханның шақыруына барудан үзілді-кесілді бас тартып, өзіне қарасты ауылдарды көшіріп алды. Халық қалың жиналған <b>Толыбай шатқалында</b> ол ханға өтінішін тапсырды, хан мәселелерді шешуге уәде берді.' },
   { btn: '1836, күз', date: '1836 жыл, күз', title: 'Көтеріліс кеңейді', box: [300, 205, 440, 370],
-    text: 'Исатай ауылдарды аралап, <b>Жайық казактары иемденген жерлерді</b> тартып алуға шақырды. Би Балқы Құдайбергенұлы көтерілісшілерге шабуыл жасағанда, Исатай <b>270 сарбазбен</b> оның ауылын шауып, жазалады. Орынбор шекара комиссиясы Исатайды ұстауды тапсырды, ол генерал-губернатор В.А. Перовскийге шағым жолдады.',
-    think: 'Ойлан! Балқы бидің іс-әрекетіне Исатайдың берген жауабы орынды ма? Сөзіңді дәлелде.' },
+    text: 'Исатай ауылдарды аралап, <b>Жайық казактары иемденген жерлерді</b> тартып алуға шақырды. Би Балқы Құдайбергенұлы көтерілісшілерге шабуыл жасағанда, Исатай <b>270 сарбазбен</b> оның ауылын шауып, жазалады. Орынбор шекара комиссиясы Исатайды ұстауды тапсырды, ол генерал-губернатор В.А. Перовскийге шағым жолдады.' },
   { btn: '1837, жаз–күз', date: '1837 жыл, жаз–күз', title: 'Ірі байлардың ауылдарына шабуыл', box: [225, 390, 390, 270],
-    text: '<b>200 сарбазы</b> бар жасақ Қарауылқожа Бабажанұлының ауылын шауып, елу адамды, соның ішінде екі сұлтанды тұтқынға алды. Көтерілісшілер Астрахан губерниясы <b>Черноярь уезінің</b> аумағына да басып өтті.',
-    think: null },
+    text: '<b>200 сарбазы</b> бар жасақ Қарауылқожа Бабажанұлының ауылын шауып, елу адамды, соның ішінде екі сұлтанды тұтқынға алды. Көтерілісшілер Астрахан губерниясы <b>Черноярь уезінің</b> аумағына да басып өтті.' },
   { btn: '1837, қазан', date: '1837 жыл, қазан', title: 'Хан ордасын қоршау', box: [262, 390, 270, 200],
-    text: '<b>Екі мыңнан астам</b> көтерілісші Хан ордасына он шақырымдай жақын келді. Олар Балқы мен Қарауылқожаны хан төңірегінен қуып, билікті ру старшындарына беруді талап етті. Жаңа талап-петицияға <b>300 рубасы, старшын және батыр</b> қол қойды.',
-    think: 'Анықта! Неліктен көтерілісшілер Балқы мен Қарауылқожаны хан төңірегінен қуып жіберуді талап етті?' },
+    text: '<b>Екі мыңнан астам</b> көтерілісші Хан ордасына он шақырымдай жақын келді. Олар Балқы мен Қарауылқожаны хан төңірегінен қуып, билікті ру старшындарына беруді талап етті. Жаңа талап-петицияға <b>300 рубасы, старшын және батыр</b> қол қойды.' },
   { btn: '15.11.1837', date: '1837 жыл, 15 қараша', title: 'Тастөбе шайқасы', box: [330, 205, 380, 330],
-    text: 'Көк сүңгі, жақсы аттар мен жерді жақсы білу көтерілісшілерге ұрыстың алғашқы жартысында басымдық берді. Алайда жазалаушылар <b>зеңбірекпен</b> толассыз атқылады, көтерілісшілер шегінді, ондаған адам қаза тапты. Исатайдың басына 500 сом күміс тігілді.',
-    think: 'Көтерілістің барысына жыл мезгілінің әсер етуі мүмкін бе?' },
+    text: 'Көк сүңгі, жақсы аттар мен жерді жақсы білу көтерілісшілерге ұрыстың алғашқы жартысында басымдық берді. Алайда жазалаушылар <b>зеңбірекпен</b> толассыз атқылады, көтерілісшілер шегінді, ондаған адам қаза тапты. Исатайдың басына 500 сом күміс тігілді.' },
   { btn: '1837, желтоқсан', date: '1837 жыл, желтоқсан', title: 'Жайықтан өту', box: [470, 400, 330, 250],
-    text: 'Көтерілісшілер <b>Жайық өзенін кесіп өтті</b>. Сарайшық бекінісінен сұлтан Баймағамбет Айшуақұлы 80 адаммен соңына түсті, бірақ көтеріліс басшысын қолға түсіре алмады. Көтеріліс Кіші жүздің негізгі аумағын түгелдей дерлік қамтыды.',
-    think: null },
+    text: 'Көтерілісшілер <b>Жайық өзенін кесіп өтті</b>. Сарайшық бекінісінен сұлтан Баймағамбет Айшуақұлы 80 адаммен соңына түсті, бірақ көтеріліс басшысын қолға түсіре алмады. Көтеріліс Кіші жүздің негізгі аумағын түгелдей дерлік қамтыды.' },
   { btn: '1838, көктем', date: '1838 жыл, көктем', title: 'Күш біріктіру әрекеті', box: [390, 150, 790, 690],
-    text: 'Елек бойында Жоламан Тіленшіұлы, Арал–Каспий аралығында Жүсіп батыр, Орталық Қазақстанда Кенесары Қасымұлы күресті. Исатай Хиуа хандығынан бөлінген сұлтан <b>Қайыпқали Есімұлымен</b> (3000-ға жуық сарбаз) <b>Ойыл өзенінің сағасында</b> қосылды. Орынбордан ірі әскер аттандырылды.',
-    think: null },
+    text: 'Елек бойында Жоламан Тіленшіұлы, Арал–Каспий аралығында Жүсіп батыр, Орталық Қазақстанда Кенесары Қасымұлы күресті. Исатай Хиуа хандығынан бөлінген сұлтан <b>Қайыпқали Есімұлымен</b> (3000-ға жуық сарбаз) <b>Ойыл өзенінің сағасында</b> қосылды. Орынбордан ірі әскер аттандырылды.' },
   { btn: '12.07.1838', date: '1838 жыл, 12 шілде', title: 'Қиыл мен Ақбұлақ шайқасы', box: [640, 150, 420, 520],
-    text: 'Қиыл және Ақбұлақ өзендерінің бойында шешуші шайқас өтті. Көтерілістің басшысы <b>Исатай Тайманұлы қаза тапты</b>, шайқаста 80-ге жуық көтерілісші мерт болды. Қалғандары дала қойнауына сіңіп кетті, Махамбет біраз уақыт жасырынып жүрді.',
-    think: 'Көтерілістің нәтижесі жайлы өз пікіріңді айт.' }
+    text: 'Қиыл және Ақбұлақ өзендерінің бойында шешуші шайқас өтті. Көтерілістің басшысы <b>Исатай Тайманұлы қаза тапты</b>, шайқаста 80-ге жуық көтерілісші мерт болды. Қалғандары дала қойнауына сіңіп кетті, Махамбет біраз уақыт жасырынып жүрді.' }
 ];
 var QUIZ = [
   { name: 'Бөкей Ордасының аумағы', type: 'poly', hint: 'Еділ мен Жайық өзендерінің аралығынан ізде.', at: [470, 520] },
@@ -3314,23 +3317,23 @@ var LessonMap = (function () {
   var evBox = $('#mapEv');
   function renderEv(i) {
     var e = EVENTS[i];
-    evBox.innerHTML = '<span class="ev__date">' + e.date + '</span><h3 class="ev__title">' + e.title + '</h3><p class="ev__text">' + e.text + '</p>' + (e.think ? '<p class="think"><b>' + (/^(Ойлан|Анықта|Есіңе)/.test(e.think) ? '' : 'Ойлан! ') + '</b>' + e.think.replace(/^(Ойлан!|Анықта!|Есіңе түсір!)/, '<b>$1</b>') + '</p>' : '');
+    evBox.innerHTML = '<span class="ev__date">' + e.date + '</span><h3 class="ev__title">' + e.title + '</h3><p class="ev__text">' + e.text + '</p>';
     evBox.classList.remove('swap'); void evBox.offsetWidth; evBox.classList.add('swap');
   }
   // timeline buttons (steps 1..8)
   var line = $('#mapline');
   EVENTS.forEach(function (e, i) {
     var b = mk('button', { type: 'button', text: e.btn }, line);
-    if (i > 0) b.setAttribute('data-step', String(i));
-    b.addEventListener('click', function () {
-      setMode('story');
-      $$('#mapline button').forEach(function (x, j) { if (j > 0) Steps.set(x, j <= i, { silent: true }); });
-      update(i);
-    });
-    if (i > 0) {
-      b.addEventListener('step:on', function (ev) { if (!ev.detail.silent) { setMode('story'); update(i); } });
-      b.addEventListener('step:off', function (ev) { if (!ev.detail.silent) { setMode('story'); update(i - 1); } });
-    }
+    b.addEventListener('click', function () { setMode('story'); update(i); });
+  });
+  /* А-бөлім: each team answers, then its card is ticked and the map plays that event */
+  var teams = $$('.mteam');
+  function lastDone() { var d = teams.filter(function (x) { return x.classList.contains('is-done'); }); return d.length ? Number(d[d.length - 1].getAttribute('data-ev')) : 0; }
+  teams.forEach(function (b) {
+    var i = Number(b.getAttribute('data-ev'));
+    b.addEventListener('click', function () { Steps.set(b, !Steps.on(b), { via: 'click' }); });
+    b.addEventListener('step:on', function () { b.classList.add('is-done'); setMode('story'); update(i); });
+    b.addEventListener('step:off', function () { b.classList.remove('is-done'); setMode('story'); update(lastDone()); });
   });
   // --- modes
   var tb = $('#tbmap'), legend = $('#mapLegend'), quizBox = $('#mapQuiz');
